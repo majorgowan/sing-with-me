@@ -413,6 +413,7 @@ class SongTrack extends HTMLElement {
                 const timeStamp = `${Date.now()}`;
                 const createdBy = this.getAttribute("created-by");
                 midiTrack.setAttribute("trackId", timeStamp);
+                // TODO: fix filename to add stuff BEFORE .webm
                 midiTrack.setAttribute("filename", this.getAttribute("filename") + `-midi-${timeStamp}`);
                 // create a url for the audio blob
                 midiTrack.setAttribute("blobUrl", midiBlobUrl);
@@ -461,6 +462,7 @@ class SongTrack extends HTMLElement {
                 const timeStamp = `${Date.now()}`;
                 const createdBy = this.getAttribute("created-by");
                 midiTrack.setAttribute("trackId", timeStamp);
+                // TODO: fix filename to add stuff BEFORE .webm
                 midiTrack.setAttribute("filename", this.getAttribute("filename") + `-ai-${timeStamp}`);
                 // create a url for the audio blob
                 midiTrack.setAttribute("blobUrl", blobUrl);
@@ -485,6 +487,7 @@ class SongTrack extends HTMLElement {
                 const timeStamp = `${Date.now()}`;
                 const createdBy = this.getAttribute("created-by");
                 dupTrack.setAttribute("trackId", timeStamp);
+                // TODO: fix filename to add stuff BEFORE .webm
                 dupTrack.setAttribute("filename", this.getAttribute("filename") + `-copy-${timeStamp}`);
                 // create a url for the audio blob
                 dupTrack.setAttribute("blobUrl", URL.createObjectURL(this.recordedBlob));

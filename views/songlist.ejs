@@ -22,7 +22,7 @@
 </div>
 
 <div id="song-list-div">
-    <table>
+    <table id="song-list-table">
         <thead>
             <tr>
                 <th>Title</th>
@@ -34,7 +34,7 @@
         </thead>
         <tbody>
             <% for (song of songList) { %>
-                <tr>
+                <tr data-song-id="<%= song.songId %>">
                     <td>
                         <a href="/song?songId=<%= song.songId %>"><%= song.title %></a>
                     </td>
@@ -53,12 +53,8 @@
                         <!-- TODO: Implement delete (using Javascript to fetch delete request)
                                    Remember to clean up unattached webm files from S3 on delete -->
                         <% if (song.createdBy === username) { %>
-                            <button class="swm-button"
-                                    id="delete-song-button"
-                                    data-songId="<%= song.songId %>">Delete</button>
-                            <button class="swm-button hidden-button"
-                                    id="confirm-delete-song-button"
-                                    data-songId="<%= song.songId %>">Confirm</button>
+                            <button class="swm-button delete-song-button">Delete</button>
+                            <button class="swm-button hidden-button confirm-delete-song-button">Confirm</button>
                         <% } %>
                     </td>
                     <td>

@@ -62,6 +62,9 @@ header {
     text-align: left;
     border-bottom: 1px solid #ddd; /* subtle row separator */
 }
+.confirm-delete-song-button {
+    background-color: orange !important;
+}
 #create-new-song-div {
     padding: 15px;
 }

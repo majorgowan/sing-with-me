@@ -1,6 +1,8 @@
 import express from "express";
 import crypto from "node:crypto";
 import { connectToDatabase, toId } from "../utils/db.js";
+import s3Client from "../utils/s3.js";
+import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 
 const router = express.Router();
 
@@ -138,6 +140,67 @@ router.post("/savesong", async (req, res) => {
 
 router.delete("/deletesong", async (req, res) => {
     // TODO: implement this!!
+    if (!req.session.username) {
+        return res.json({"result": "you're not logged in even!!"});
+    }
+
+    const { songId } = req.query;
+
+    // get list of tracks to delete on S3
+    // check that tracks do not belong to any other song
+    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
+    const song = await dbInstance.collection("songs").findOne({"songId": songId});
+    console.log(song);
+
+    const tracksAll = song.tracks.map(track => track.filename);
+    console.log(tracksAll);
+
+    // filter tracks by not belonging to any other song
+    const conflicts = await dbInstance.collection("songs").find(
+        {
+            "songId": {
+                "$ne": songId
+            },
+            "tracks.filename": {
+                "$in": tracksAll
+            }
+        },
+        {
+            "projection": {
+                "_id": 0,
+                "songId": 1,
+                "title": 1,
+                "tracks.filename": 1,
+            }
+        }
+    ).toArray();
+
+    console.log(conflicts);
+    const tracksToDelete = tracksAll.filter(track => !(track in conflicts));
+    console.log(tracksToDelete);
+
+    // delete tracks from S3
+    await Promise.all(tracksToDelete.map(filename =>
+        s3Client.send(new DeleteObjectCommand({
+            Bucket: process.env.S3_BUCKET_NAME,
+            Key: `recordings/${filename}`,
+        }))
+    ));
+
+    // delete song from mongo
+    const deleteResult = await dbInstance.collection("songs").deleteOne(
+        {
+            "songId": songId
+        }
+    );
+    console.log(deleteResult);
+
+    // if delete successful, return json success
+    return res.status(200).send({
+        "result": "success",
+        "deletedTracks": tracksToDelete,
+        "deletedSongId": songId
+    });
 
 });
 
