@@ -7,7 +7,8 @@ import {
     editTrack,
     midifyTrack,
     aiTrack,
-    encodeBlobToWebm
+    encodeBlobToWebm,
+    appendToFilename,
 } from "../utils.js";
 
 import {
@@ -109,8 +110,10 @@ class SongTrack extends HTMLElement {
                             <button class="duplicate-button">Duplicate</button>
                             <!--
                             <button class="save-track-button ${!this.modified ? 'hidden-menu-button' : ''}">Save</button>
-                            -->
                             <button class="rename-track-button ${!isOwner ? 'hidden-menu-button' : ''}">Rename</button>
+                            -->
+                            <!-- TODO: implement description popover, editable if owner -->
+                            <button class="description-button">Description</button>
                             <button class="delete-track-button ${!isOwner ? 'hidden-menu-button' : ''}">Delete</button>
                             <button class="confirm-delete-track-button hidden-menu-button">Confirm</button>
                         </div> 
@@ -413,8 +416,7 @@ class SongTrack extends HTMLElement {
                 const timeStamp = `${Date.now()}`;
                 const createdBy = this.getAttribute("created-by");
                 midiTrack.setAttribute("trackId", timeStamp);
-                // TODO: fix filename to add stuff BEFORE .webm
-                midiTrack.setAttribute("filename", this.getAttribute("filename") + `-midi-${timeStamp}`);
+                midiTrack.setAttribute("filename", appendToFilename(this.getAttribute("filename"),`midi-${timeStamp}`));
                 // create a url for the audio blob
                 midiTrack.setAttribute("blobUrl", midiBlobUrl);
                 midiTrack.setAttribute("title", this.getAttribute("title") + ` (midified ${instrument})`);
@@ -462,8 +464,7 @@ class SongTrack extends HTMLElement {
                 const timeStamp = `${Date.now()}`;
                 const createdBy = this.getAttribute("created-by");
                 midiTrack.setAttribute("trackId", timeStamp);
-                // TODO: fix filename to add stuff BEFORE .webm
-                midiTrack.setAttribute("filename", this.getAttribute("filename") + `-ai-${timeStamp}`);
+                midiTrack.setAttribute("filename", appendToFilename(this.getAttribute("filename"), `ai-${timeStamp}`));
                 // create a url for the audio blob
                 midiTrack.setAttribute("blobUrl", blobUrl);
                 midiTrack.setAttribute("title", this.getAttribute("title") + " (ai accompaniment)");
@@ -487,9 +488,9 @@ class SongTrack extends HTMLElement {
                 const timeStamp = `${Date.now()}`;
                 const createdBy = this.getAttribute("created-by");
                 dupTrack.setAttribute("trackId", timeStamp);
-                // TODO: fix filename to add stuff BEFORE .webm
-                dupTrack.setAttribute("filename", this.getAttribute("filename") + `-copy-${timeStamp}`);
+                dupTrack.setAttribute("filename", appendToFilename(this.getAttribute("filename"), `copy-${timeStamp}`));
                 // create a url for the audio blob
+                // TODO: duplicate the in-memory state (from the wavesurfer object?), not the saved file
                 dupTrack.setAttribute("blobUrl", URL.createObjectURL(this.recordedBlob));
                 dupTrack.setAttribute("title", this.getAttribute("title") + " (copy)");
                 dupTrack.setAttribute("description", this.getAttribute("description"));

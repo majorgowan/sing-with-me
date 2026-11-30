@@ -59,7 +59,7 @@ export const analyze = async (instruction, midiData, verbose=false) => {
         
         For chordProgression provide a chord progression that underlies your composition.
         
-        Also specify the instrument to use: one of ["synth", "piano", "cello", "violin", "flute", "saxophone"] (with default "synth").
+        Also specify the instrument to use: one of ["synth", "piano", "cello", "violin", "flute", "saxophone", "guitar_acoustic", "guitar_nylon"] (with default "synth").
         
         Include an explanation of your composition in the description field.
     `;
@@ -88,7 +88,8 @@ export const analyze = async (instruction, midiData, verbose=false) => {
                     "instrument": {
                         "type": "string",
                         "description": "Name of instrument to use",
-                        "enum": ["synth", "piano", "violin", "cello", "flute", "saxophone"]
+                        "enum": ["synth", "piano", "violin", "cello", "flute",
+                                 "saxophone", "guitar_acoustic", "guitar_nylon"]
                     },
                     "chordProgression": {
                         "type": "array",

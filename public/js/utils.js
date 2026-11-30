@@ -304,6 +304,7 @@ export const makeRecorder = async (songTrack) => {
         // 4. Fire your "record-end" logic
         const recButton = songTrack.querySelector(".save-recording-button");
         if (recButton) recButton.disabled = false;
+        // TODO: the recordedBlob doesn't have the edits at the end of wavesurfer.once("ready"...)
         songTrack.recordedBlob = blob;
         songTrack.querySelector(".track-detail-buttons").classList.remove("hidden-div");
         songTrack.querySelector(".mute-checkbox-label").classList.remove("hidden-label");
@@ -1053,3 +1054,11 @@ export const aiTrack = async (midiData, instruction, csrfToken) => {
 
 };
 
+export const appendToFilename = (filename, suffix) => {
+    const i = filename.lastIndexOf('.');
+    // if no extension:
+    if (i === -1) return `${filename}_${suffix}`;
+    // append suffix to pre-suffix filename
+    const [base, ext] = [filename.slice(0, i), filename.slice(i + 1)];
+    return `${base}_${suffix}.${ext}`;
+}
