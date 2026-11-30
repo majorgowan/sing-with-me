@@ -10,6 +10,19 @@ body {
 header {
     margin: 10px;
 }
+#header-nav {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+}
+#user-actions-wrapper-div {
+    position: relative;
+    margin-left: 150px;
+}
+#user-icon-wrapper {
+    margin-top: 15px;
+    padding-right: 40px;
+}
 
 .login-form {
     display: flex;
@@ -323,6 +336,7 @@ song-track, new-track {
     font-weight: bold;
     font-size: 5vmin;
     padding: 10%;
+    transition: opacity 0.5s ease;
 }
 #lets-go-button {
     border-radius: 20px;
@@ -389,6 +403,9 @@ song-track, new-track {
     to { transform: rotate(360deg); }
 }
 
+.fading-div {
+    opacity: 0;
+}
 .hidden-div {
     display: none !important;
 }
@@ -423,7 +440,16 @@ song-track, new-track {
     min-width: 140px;
     box-shadow: 0 4px 16px rgba(0,0,0,0.4);
 }
-.popover button {
+/* pseudo element for bridging the 6px gap between the button and the popover */
+.popover::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 0;
+    right: 0;
+    height: 6px;
+}
+.popover-item {
     background: none;
     border: none;
     color: #eee;
@@ -431,9 +457,11 @@ song-track, new-track {
     text-align: left;
     border-radius: 6px;
     cursor: pointer;
+    text-decoration: none;
+    font-family: system-ui, sans-serif;
     font-size: 14px;
 }
-.popover button:hover {
+.popover-item:hover {
     background: #333;
 }
 .popover.hidden-div {

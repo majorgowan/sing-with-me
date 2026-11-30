@@ -132,14 +132,14 @@ class SongTrack extends HTMLElement {
                             <button class="swm-button stop-track-button" type="button">Stop</button>
                             <button class="swm-button midify-track-button" type="button">Midify</button>
                             <div class="hidden-div instrument-popover popover">
-                                <button data-instrument="piano">🎹 Piano</button>
-                                <button data-instrument="violin">🎻 Violin</button>
-                                <button data-instrument="cello">🎻 Cello</button>
-                                <button data-instrument="guitar_acoustic">🎸 Acoustic Guitar</button>
-                                <button data-instrument="flute">🪈 Flute</button>
-                                <button data-instrument="saxophone">🎷 Sax</button>
-                                <button data-instrument="guitar_nylon">🎸 Nylon Guitar</button>
-                                <button data-instrument="synth">🎹 Synth</button>
+                                <button class="popover-item" data-instrument="piano">🎹 Piano</button>
+                                <button class="popover-item" data-instrument="violin">🎻 Violin</button>
+                                <button class="popover-item" data-instrument="cello">🎻 Cello</button>
+                                <button class="popover-item" data-instrument="guitar_acoustic">🎸 Acoustic Guitar</button>
+                                <button class="popover-item" data-instrument="flute">🪈 Flute</button>
+                                <button class="popover-item" data-instrument="saxophone">🎷 Sax</button>
+                                <button class="popover-item" data-instrument="guitar_nylon">🎸 Nylon Guitar</button>
+                                <button class="popover-item" data-instrument="synth">🎹 Synth</button>
                             </div>
                             <button class="swm-button ai-track-button" type="button">AI</button>
                             <div class="spinner-div ai-spinner-div hidden-div"></div>
@@ -677,6 +677,7 @@ class NewTrack extends SongTrack {
         let counter;
         let metronome = null;
         let playMetronome = null;
+        let spaceHandler = null;
 
         // stop recording
         const stopRecording = () => {
@@ -698,10 +699,13 @@ class NewTrack extends SongTrack {
 
             const recordStopButtonDiv = this.querySelector(".record-stop-button-div");
             recordStopButtonDiv.classList.add("invisible-div");
+
+            // remove the spaceHandler listener regardless of how recording session was ended
+            this.removeEventListener("keydown", spaceHandler);
         };
 
         // to stop recording with space bar
-        const spaceHandler = (e) => {
+        spaceHandler = (e) => {
             if (e.code === "Space") {
                 e.preventDefault(); // stop page scroll
                 clearInterval(this._countDown);
@@ -728,7 +732,7 @@ class NewTrack extends SongTrack {
                 const recordOverlay = this.querySelector(".record-overlay");
                 recordOverlay.classList.remove("hidden-div");
 
-                this.addEventListener("keydown", spaceHandler, {"once": true});
+                this.addEventListener("keydown", spaceHandler);
 
                 const recordStopButton = this.querySelector(".record-stop-button");
                 const recordStopButtonDiv = this.querySelector(".record-stop-button-div");
