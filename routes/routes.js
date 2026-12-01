@@ -22,17 +22,42 @@ router.get("/songlist", async (req, res) => {
 
     // fetch songlist from Mongo
     const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
-    const songList = await dbInstance.collection("songs").find(
+    // const songList = await dbInstance.collection("songs").find(
+    //     {
+    //     },
+    //     {
+    //         "_id": 1,
+    //         "songId": 1,
+    //         "title": 1,
+    //         "createdBy": 1,
+    //         "dateCreated": 1
+    //     }
+    // ).toArray();
+
+    const songList = await dbInstance.collection("songs").aggregate([
         {
+            "$lookup": {
+                "from": "users",
+                "localField": "createdBy",
+                "foreignField": "_id",
+                "as": "creator"
+            }
         },
         {
-            "_id": 1,
-            "songId": 1,
-            "title": 1,
-            "createdBy": 1,
-            "dateCreated": 1
+            "$unwind": "$creator"
+        },
+        {
+            "$addFields": {
+                "creator.userid": { "$toString": "$creator._id" }
+            }
+        },
+        {
+            "$project": {
+                "creator._id": 0,
+                "creator.password": 0
+            }
         }
-    ).toArray();
+    ]).toArray();
 
     console.log(songList);
 
@@ -41,6 +66,7 @@ router.get("/songlist", async (req, res) => {
 
     return res.render("songlist", {
         "csrfToken": req.csrfToken(),
+        "userid": req.session.userid,
         "username": req.session.username,
         "songList": songList
     });
@@ -61,47 +87,100 @@ router.get("/song", async (req, res) => {
     if (!songId) {
         song = {
             "songId": "",
-            "title": "",
+            "title": `A song by ${req.session.username}`,
             "tracks": [],
             "bpm": 100,
             "timeSignature": 4,
-            "createdBy": req.session.username,
+            "createdBy": toId(req.session.userid),
+            "creator": {
+                "username": req.session.username,
+                "userid": req.session.userid
+            },
             "date": new Date()
         }
     } else {
         // fetch the song metadata from Mongo and load the song page
         const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
-        song = await dbInstance.collection("songs").findOne({"songId": songId});
-        console.log(song);
-
-        song0 = {
-            "songId": songId,
-            "title": "By the Time I Get to Phoenix",
-            "bpm": 100,
-            "timeSignature": 4,
-            "tracks": [
-                {
-                    "id": 1,
-                    "title": "track 1",
-                    "description": "",
-                    "createdBy": "Mark",
-                    "filename": "recording-1787261502629.webm"
-                },
-                {
-                    "id": 2,
-                    "title": "track 2",
-                    "description": "",
-                    "createdBy": "Mathieu",
-                    "filename": "recording-1787261502629.webm"
+        // song = await dbInstance.collection("songs").findOne({"songId": songId});
+        // use an aggregation to get all user details for each track
+        // (alternative would be to fetch users involved in the song
+        //  and then map details into tracks --- would be more readable and cleaner)
+        song = await dbInstance.collection("songs").aggregate([
+            {
+                "$match": {
+                    "songId": songId
                 }
-            ],
-            "createdBy": "Mark"
-        }
+            },
+            {
+                "$lookup": {
+                    "from": "users",
+                    "localField": "createdBy",
+                    "foreignField": "_id",
+                    "as": "creator"
+                }
+            },
+            {
+                "$unwind": "$creator"
+            },
+            {
+                "$addFields": {
+                    "creator.userid": { "$toString": "$creator._id" }
+                }
+            },
+            {
+                "$project": {
+                    "creator._id": 0,
+                    "creator.password": 0
+                }
+            },
+            {
+                "$unwind": "$tracks"
+            },
+            {
+                "$lookup": {
+                    "from": "users",
+                    "localField": "createdBy",
+                    "foreignField": "_id",
+                    "as": "tracks.creator"
+                }
+            },
+            {
+                "$unwind": {
+                    "path": "$tracks.creator",
+                    "preserveNullAndEmptyArrays": true
+                }
+            },
+            {
+                "$addFields": {
+                    "tracks.creator.userid": {
+                        "$toString": "$tracks.creator._id"
+                    }
+                }
+            },
+            {
+                "$group": {
+                    "_id": "$_id",
+                    "title": { "$first": "$title" },
+                    "createdBy": { "$first": "$createdBy" },
+                    "creator": { "$first": "$creator" },
+                    "bpm": {"$first": "$bpm" },
+                    "timeSignature": {"$first": "$timeSignature" },
+                    "forkedFrom": {"$first": "$forkedFrom" },
+                    "impressions": {"$first": "$impressions" },
+                    "tracks": { "$push": "$tracks" }
+                }
+            }
+        ]).toArray()[0] || null;
+
+        console.log(song);
+        // console.dir(song, {"depth": null});
+
     }
 
     return res.render("song", {
         "csrfToken": req.csrfToken(),
         "username": req.session.username,
+        "userid": req.session.userid,
         "song": song
     });
 });
@@ -114,6 +193,9 @@ router.post("/savesong", async (req, res) => {
 
     const { songInfo } = req.body;
     console.log(songInfo);
+
+    // convert creator id to mongo Object
+    songInfo.createdBy = toId(songInfo.createdBy);
 
     const songId = songInfo.songId || crypto.randomUUID(); // Generate a 64-char token
     console.log(songId);

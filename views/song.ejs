@@ -25,7 +25,8 @@
 
     <song-div song-id="<%= song.songId %>"
               song-title="<%= song.title %>"
-              created-by="<%= song.createdBy %>"
+              created-by="<%= song.creator.userid %>"
+              created-by-name="<%= song.creator.username %>"
               bpm="<%= song.bpm %>"
               time-signature="<%= song.timeSignature %>">
 
@@ -92,9 +93,11 @@
             <div class="song-head-row">
                 <div>
                     <button class="swm-button add-new-track-button" type="button"
-                            data-username="<%= username %>">Add new track</button>
+                            data-username="<%= username %>"
+                            data-userid="<%= userid %>">Add new track</button>
                     <button class="swm-button add-chords-track-button" type="button"
-                            data-username="<%= username %>">Add chords track</button>
+                            data-username="<%= username %>"
+                            data-userid="<%= userid %>">Add chords track</button>
                     <button class="swm-button save-song-button" type="button">Save Song</button>
                     <button class="swm-button download-song-button" type="button">Download Song</button>
                 </div>
@@ -116,7 +119,8 @@
                             filename="<%= track.filename %>"
                             title="<%= track.title %>"
                             description="<%= track.description %>"
-                            created-by="<%= track.createdBy %>"
+                            created-by="<%= track.creator.userid %>"
+                            created-by-name="<%= track.creator.username %>"
                             delay="<%= track.delay ? track.delay : 0 %>"
                             <% if (track.midiData != null) { %>
                                 midiData="<%= JSON.stringify(track.midiData) %>" %>

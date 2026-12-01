@@ -51,9 +51,11 @@ class SongTrack extends HTMLElement {
         const title = this.getAttribute("title");
         const description = this.getAttribute("description");
         const createdBy = this.getAttribute("created-by");
+        const createdByName = this.getAttribute("created-by-name");
         // get the username of the logged in user (certain features only if track owned by that user)
         const userName = document.querySelector('meta[name="username"]').content;
-        const isOwner = userName === createdBy;
+        const userId = document.querySelector('meta[name="userid"]').content;
+        const isOwner = userId === createdBy;
         const volume = this.getAttribute("volume") || 1;
 
         this.innerHTML = `
@@ -97,7 +99,7 @@ class SongTrack extends HTMLElement {
                                 <input class="title-input" type="text" value="${title}" ${this.setReadOnly(isOwner)}>
                             </div>
                             <div>
-                                By: ${createdBy}
+                                By: ${createdByName}
                             </div>
                         </div>
                         <div class="modified-div hidden-div">
@@ -487,6 +489,7 @@ class SongTrack extends HTMLElement {
                 const dupTrack = document.createElement("song-track");
                 const timeStamp = `${Date.now()}`;
                 const createdBy = this.getAttribute("created-by");
+                const createdByName = this.getAttribute("created-by-name");
                 dupTrack.setAttribute("trackId", timeStamp);
                 dupTrack.setAttribute("filename", appendToFilename(this.getAttribute("filename"), `copy-${timeStamp}`));
                 // create a url for the audio blob
@@ -495,6 +498,7 @@ class SongTrack extends HTMLElement {
                 dupTrack.setAttribute("title", this.getAttribute("title") + " (copy)");
                 dupTrack.setAttribute("description", this.getAttribute("description"));
                 dupTrack.setAttribute("created-by", createdBy);
+                dupTrack.setAttribute("created-by-name", createdByName);
                 dupTrack.setAttribute("saved", "false");
                 // add the dupTrack below this track
                 console.log(dupTrack);

@@ -55,6 +55,7 @@ router.post("/login", async (req, res) => {
             console.log("USER RECOGNIZED, PROCEEDING . . .");
             // user logged in, create session
             req.session.username = user.username;
+            req.session.userid = user._id.toString();
 
             console.log('Session before save:', JSON.stringify(req.session));
 

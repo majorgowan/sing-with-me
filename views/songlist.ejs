@@ -39,7 +39,7 @@
                         <a href="/song?songId=<%= song.songId %>"><%= song.title %></a>
                     </td>
                     <td>
-                        <%= song.createdBy %>
+                        <%= song.creator.username %>
                     </td>
                     <td>
                         <%= song.modified ? new Date(song.modified).toLocaleString('en-CA', {
@@ -52,7 +52,7 @@
                     <td>
                         <!-- TODO: Implement delete (using Javascript to fetch delete request)
                                    Remember to clean up unattached webm files from S3 on delete -->
-                        <% if (song.createdBy === username) { %>
+                        <% if (song.creator.userid === userid) { %>
                             <button class="swm-button delete-song-button">Delete</button>
                             <button class="swm-button hidden-button confirm-delete-song-button">Confirm</button>
                         <% } %>

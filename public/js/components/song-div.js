@@ -38,7 +38,7 @@ class Song extends HTMLElement {
         const songTitleInput = this.querySelector(".song-title-input");
         songTitleInput.value = this.getAttribute("song-title");
         const createdByInput = this.querySelector(".created-by-input");
-        createdByInput.value = this.getAttribute("created-by");
+        createdByInput.value = this.getAttribute("created-by-name");
         const bpmInput = this.querySelector(".bpm-input");
         bpmInput.value = this.getAttribute("bpm");
         const timeSignatureSelect = this.querySelector(".time-signature-select");
@@ -82,15 +82,17 @@ class Song extends HTMLElement {
                 e.preventDefault();
                 console.log(e.target.dataset.username);
                 const userName = e.target.dataset.username;
+                const userId = e.target.dataset.userid;
                 const addNewTrackDiv = this.querySelector(".add-new-track-div");
                 const timeStamp = `${Date.now()}`;
                 // create new track (NewTrack object) and add it to the DOM
                 const el = document.createElement("new-track");
                 el.setAttribute("trackId", timeStamp);
-                el.setAttribute("filename", `${userName}-${timeStamp}.webm`);
+                el.setAttribute("filename", `${userId}-${timeStamp}.webm`);
                 el.setAttribute("title", "New track");
                 el.setAttribute("description", "");
-                el.setAttribute("created-by", userName);
+                el.setAttribute("created-by", userId);
+                el.setAttribute("created-by-name", userName);
                 el.setAttribute("saved", "false");
                 // add this track to the DOM
                 addNewTrackDiv.prepend(el); // your track container
@@ -101,16 +103,18 @@ class Song extends HTMLElement {
                 const chordsBlobUrl = await midifyChords(null, "guitar_acoustic");
 
                 const userName = e.target.dataset.username;
+                const userId = e.target.dataset.userid;
                 const addNewTrackDiv = this.querySelector(".add-new-track-div");
                 const timeStamp = `${Date.now()}`;
                 // create new song track (SongTrack object) and add it to the DOM
                 const el = document.createElement("song-track");
                 el.setAttribute("trackId", timeStamp);
-                el.setAttribute("filename", `${userName}-chords-${timeStamp}.webm`);
+                el.setAttribute("filename", `${userId}-chords-${timeStamp}.webm`);
                 el.setAttribute("blobUrl", chordsBlobUrl);
                 el.setAttribute("title", "New chords track");
                 el.setAttribute("description", "");
-                el.setAttribute("created-by", userName);
+                el.setAttribute("created-by", userId);
+                el.setAttribute("created-by-name", userName);
                 el.setAttribute("saved", "false");
                 // add this track to the DOM
                 addNewTrackDiv.prepend(el); // your track container
