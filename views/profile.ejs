@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <%- include("partials/head.ejs") %>
+    <!-- <script type="text/javascript" src="/js/song-utils.js"></script>-->
+</head>
+
+<body>
+
+<%- include("partials/header.ejs") %>
+
+
+<div id="profile-div">
+    <div id="profile-about-me">
+        <form class="swm-layout-form">
+            <img src="/images/avatars/tenor.png">
+            <input type="text" class="swm-input" value="<%= user.username %>">
+
+            <label class="swm-label">Member since:</label>
+            <%= user.joined %>
+
+            <label class="swm-label">About me:</label>
+            <textarea class="swm-textarea" rows=6 value="<%= user.about %>"></textarea>
+        </form>
+    </div>
+    <div id="profile-songs-list">
+        <h4>Songs:</h4>
+        <ul class="profile-list">
+            <% for (song of songs) { %>
+                    <li class=<%= song.created ? "bold-list-item" : "" %>><a href="/song?songId=<%= song.songId %>"><%= song.title %></a></li>
+            <% } %>
+        </ul>
+    </div>
+</div>
+
+</body>
+
+</html>

@@ -28,20 +28,27 @@ header {
     max-width: 60vw;
 }
 
-.login-form {
-    display: flex;
-    flex-direction: column;
-}
-.login-form label {
+.swm-label {
     display: inline-block;
     text-align: right;
     font-weight: bold;
 }
-.login-form input {
+.swm-input {
     padding: 5px 10px;
     background-color: palegoldenrod;
     border-radius: 15px;
     border: none;
+}
+.swm-textarea {
+    padding: 5px 10px;
+    background-color: palegoldenrod;
+    border-radius: 15px;
+    border: none;
+}
+
+.login-form {
+    display: flex;
+    flex-direction: column;
 }
 .form-row {
     padding: 10px;
@@ -568,4 +575,31 @@ song-track, new-track {
     width: 0;
     background-color: rgba(250, 150, 150, 0.6);
     border-right: solid 1px saddlebrown;
+}
+
+#profile-div {
+    margin-left: 20px;
+}
+.swm-layout-form {
+    display: grid;
+    grid-template-columns: max-content max-content; /* max-content 1fr; */
+    gap: 1.5rem 1rem;
+    align-items: start;
+}
+.swm-layout-form input {
+    align-self: center;
+    max-width: 70%;
+}
+.swm-layout-form textarea {
+    max-width: 70%;
+}
+#profile-about-me img {
+    border-radius: 40%;
+    margin: 10px;
+}
+#profile-songs-list {
+    line-height: 2
+}
+.bold-list-item {
+    font-weight: bold;
 }

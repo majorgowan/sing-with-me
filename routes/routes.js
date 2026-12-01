@@ -82,7 +82,6 @@ router.get("/song", async (req, res) => {
     console.log("requested song id", songId);
 
     let song;
-    let song0;
 
     if (!songId) {
         song = {
@@ -105,7 +104,7 @@ router.get("/song", async (req, res) => {
         // use an aggregation to get all user details for each track
         // (alternative would be to fetch users involved in the song
         //  and then map details into tracks --- would be more readable and cleaner)
-        song = await dbInstance.collection("songs").aggregate([
+        const songArray = await dbInstance.collection("songs").aggregate([
             {
                 "$match": {
                     "songId": songId
@@ -170,7 +169,9 @@ router.get("/song", async (req, res) => {
                     "tracks": { "$push": "$tracks" }
                 }
             }
-        ]).toArray()[0] || null;
+        ]).toArray();
+
+        song = songArray[0] || null;
 
         console.log(song);
         // console.dir(song, {"depth": null});
@@ -284,6 +285,66 @@ router.delete("/deletesong", async (req, res) => {
         "deletedSongId": songId
     });
 
+});
+
+
+router.get("/profile", async (req, res) => {
+
+    if (!req.session.username) {
+        return res.redirect("/");
+    }
+    const { userId } = req.query;
+    console.log("requested user id", userId);
+
+    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
+
+    const user = await dbInstance.collection("users").findOne(
+        {
+            "_id": toId(userId)
+        },
+        {
+            "projection": {
+                "password": 0
+            }
+        }
+    );
+
+    user.joined = user.joined.toISOString().slice(0, 10);
+
+    const mySongs = await dbInstance.collection("songs").find(
+        {
+            "$or": [
+                {
+                    "createdBy": toId(userId)
+                },
+                {
+                    "tracks.createdBy": toId(userId)
+                }
+            ]
+        },
+        {
+            "projection": {
+                "_id": 0,
+                "title": 1,
+                "songId": 1,
+                "createdBy": 1
+            }
+        }
+    ).toArray();
+
+    for (const song of mySongs) {
+        song.created = song.createdBy.equals(user._id);
+    }
+
+    console.log(mySongs);
+
+    res.render("profile", {
+        "csrfToken": req.csrfToken(),
+        "username": req.session.username,
+        "userid": req.session.userid,
+        "user": user,
+        "songs": mySongs
+    });
 });
 
 
