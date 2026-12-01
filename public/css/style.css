@@ -1,7 +1,7 @@
 body {
     background-color: #b3d4ff;
     color: #222271;
-    overflow-x: auto;
+    /* overflow-x: auto; */
     margin-bottom: 75px;
     margin-left: 0;
     margin-right: 0;
@@ -17,11 +17,15 @@ header {
 }
 #user-actions-wrapper-div {
     position: relative;
-    margin-left: 150px;
+    margin-right: 20px;
+    margin-left: auto;
+    padding-left: 30px;
 }
 #user-icon-wrapper {
     margin-top: 15px;
-    padding-right: 40px;
+}
+#app-logo {
+    max-width: 60vw;
 }
 
 .login-form {
@@ -62,6 +66,7 @@ header {
 }
 #song-list-div {
     overflow-x: auto; /* horizontal scroll on small screens */
+    -webkit-overflow-scrolling: touch; /* smooth scroll on iOS */
     padding-left: 30px;
     padding-right: 30px;
     margin: 1rem 0;
@@ -82,8 +87,10 @@ header {
     padding: 15px;
 }
 
-.song-space {
+#whole-song-div {
     position: relative;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch; /* smooth scroll on iOS */
 }
 
 .song-head {
@@ -429,7 +436,7 @@ song-track, new-track {
 .popover {
     position: absolute;
     top: calc(100% + 6px);
-    left: 0;
+    right: 0;
     display: flex;
     flex-direction: column;
     background: #4e4e4e;
@@ -537,10 +544,12 @@ song-track, new-track {
     border-top: 0.5px solid saddlebrown;
     background-color: rgba(250, 150, 150, 0.3);
     height: 60px;
-    min-width: 100%;
+    left: 0;
+    right: 0;
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
+    overflow-x: hidden; /* don't scroll independently at all */
 }
 .timeline > * {
     white-space: nowrap;

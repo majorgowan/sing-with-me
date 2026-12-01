@@ -36,4 +36,19 @@ window.addEventListener("pageshow", (e) => {
 
             document.addEventListener("keydown", keyHandler);
         }
+
+        // synchronize timeline and song body scrolls
+        const wholeSongDiv = document.querySelector('#whole-song-div');
+        const timeline = document.querySelector('.timeline');
+        function syncTimelineWidth() {
+            timeline.style.width = wholeSongDiv.scrollWidth + 'px';
+        }
+
+        wholeSongDiv.addEventListener("scroll", () => {
+            // timeline.scrollLeft = wholeSongDiv.scrollLeft;
+            timeline.style.transform = `translateX(${-wholeSongDiv.scrollLeft}px)`;
+        });
+        // on window resize, sync the timeline width
+        window.addEventListener("resize", syncTimelineWidth);
+
     });

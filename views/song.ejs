@@ -21,120 +21,124 @@
     <button id="lets-go-button" class="swm-button">Let's Go!</button>
 </div>
 
-<song-div song-id="<%= song.songId %>"
-          song-title="<%= song.title %>"
-          created-by="<%= song.createdBy %>"
-          bpm="<%= song.bpm %>"
-          time-signature="<%= song.timeSignature %>">
+<div id="whole-song-div">
 
-    <div class="song-head">
-        <div class="song-head-row">
-            <label class="song-head-label">
-                Title:&nbsp;
-                <input type="text" class="song-title-input" placeholder="Song title">
-            </label>
-        </div>
-        <div class="song-head-row">
-            <label class="created-by-label">
-                Created by:&nbsp
-                <input type="text" class="created-by-input" readonly>
-            </label>
-        </div>
-        <div class="song-head-row">
-            <div class="song-head-subrow">
-                <label class="bpm-input-label">
-                    Beats per minute:&nbsp;
-                    <input type="number" class="bpm-input">
-                </label>
-            </div>
-            &emsp; &emsp;
-            <div class="song-head_subrow">
-                <label class="time-signature-label">
-                    <select class="time-signature-select">
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                    </select>
-                    &nbsp;/ 4 time
-                </label>
-            </div>
-        </div>
-        <div class="song-head-row">
-            <div class="song-head-subrow">
-                <label>
-                    <input type="checkbox" name="metronome" class="metronome-checkbox" checked>
-                    Metronome
-                </label>
-            </div>
-            <div class="song-head-subrow">
-                <label>
-                    <input type="checkbox" name="play-record" class="play-record-checkbox" checked>
-                    Play other tracks on record
-                </label>
-            </div>
-            &emsp; &emsp;
-            <div class="song-head-subrow">
-                <label class="volume-slider-wrapper">
-                    Volume:&ensp;
-                    <input type="range" class="play-record-volume-slider" min="0" max="100" value="30" list="play-record-vol-ticks">
-                    <datalist id="play-record-vol-ticks">
-                        <option value="0"></option>
-                        <option value="25"></option>
-                        <option value="50"></option>
-                        <option value="75"></option>
-                        <option value="100"></option>
-                    </datalist>
-                </label>
-            </div>
-        </div>
-        <div class="song-head-row">
-            <div>
-                <button class="swm-button add-new-track-button" type="button"
-                        data-username="<%= username %>">Add new track</button>
-                <button class="swm-button add-chords-track-button" type="button"
-                        data-username="<%= username %>">Add chords track</button>
-                <button class="swm-button save-song-button" type="button">Save Song</button>
-                <button class="swm-button download-song-button" type="button">Download Song</button>
-            </div>
-        </div>
-        <div class="song-head-row">
-            <button class="swm-button stop-all-button" type="button">Stop</button>
-            <button class="swm-button pause-all-button" type="button">Pause</button>
-            <button class="swm-button play-all-button" type="button">Play</button>
-            <button class="swm-button mute-all-button" type="button">Mute all</button>
-        </div>
-    </div>
-    <!-- New tracks -->
-    <div class="track-column-div add-new-track-div">
-    </div>
-    <!-- Saved tracks -->
-    <div class="track-column-div">
-        <% for (track of song.tracks) { %>
-            <song-track trackId="<%= track.trackId %>"
-                        filename="<%= track.filename %>"
-                        title="<%= track.title %>"
-                        description="<%= track.description %>"
-                        created-by="<%= track.createdBy %>"
-                        delay="<%= track.delay ? track.delay : 0 %>"
-                        <% if (track.midiData != null) { %>
-                            midiData="<%= JSON.stringify(track.midiData) %>" %>
-                        <% } %>
-                        volume="<%= track.volume ? track.volume : 1 %>"
-                        saved="true">
-            </song-track>
-        <% } %>
-    </div>
+    <song-div song-id="<%= song.songId %>"
+              song-title="<%= song.title %>"
+              created-by="<%= song.createdBy %>"
+              bpm="<%= song.bpm %>"
+              time-signature="<%= song.timeSignature %>">
 
-    <div class="timeline hidden-div">
-        <div class="timeline-items">
-        <div class="timeline-item">
-            <span class="timeline-content">0</span>
+        <div class="song-head">
+            <div class="song-head-row">
+                <label class="song-head-label">
+                    Title:&nbsp;
+                    <input type="text" class="song-title-input" placeholder="Song title">
+                </label>
+            </div>
+            <div class="song-head-row">
+                <label class="created-by-label">
+                    Created by:&nbsp
+                    <input type="text" class="created-by-input" readonly>
+                </label>
+            </div>
+            <div class="song-head-row">
+                <div class="song-head-subrow">
+                    <label class="bpm-input-label">
+                        Beats per minute:&nbsp;
+                        <input type="number" class="bpm-input">
+                    </label>
+                </div>
+                &emsp; &emsp;
+                <div class="song-head_subrow">
+                    <label class="time-signature-label">
+                        <select class="time-signature-select">
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                        &nbsp;/ 4 time
+                    </label>
+                </div>
+            </div>
+            <div class="song-head-row">
+                <div class="song-head-subrow">
+                    <label>
+                        <input type="checkbox" name="metronome" class="metronome-checkbox" checked>
+                        Metronome
+                    </label>
+                </div>
+                <div class="song-head-subrow">
+                    <label>
+                        <input type="checkbox" name="play-record" class="play-record-checkbox" checked>
+                        Play other tracks on record
+                    </label>
+                </div>
+                &emsp; &emsp;
+                <div class="song-head-subrow">
+                    <label class="volume-slider-wrapper">
+                        Volume:&ensp;
+                        <input type="range" class="play-record-volume-slider" min="0" max="100" value="30" list="play-record-vol-ticks">
+                        <datalist id="play-record-vol-ticks">
+                            <option value="0"></option>
+                            <option value="25"></option>
+                            <option value="50"></option>
+                            <option value="75"></option>
+                            <option value="100"></option>
+                        </datalist>
+                    </label>
+                </div>
+            </div>
+            <div class="song-head-row">
+                <div>
+                    <button class="swm-button add-new-track-button" type="button"
+                            data-username="<%= username %>">Add new track</button>
+                    <button class="swm-button add-chords-track-button" type="button"
+                            data-username="<%= username %>">Add chords track</button>
+                    <button class="swm-button save-song-button" type="button">Save Song</button>
+                    <button class="swm-button download-song-button" type="button">Download Song</button>
+                </div>
+            </div>
+            <div class="song-head-row">
+                <button class="swm-button stop-all-button" type="button">Stop</button>
+                <button class="swm-button pause-all-button" type="button">Pause</button>
+                <button class="swm-button play-all-button" type="button">Play</button>
+                <button class="swm-button mute-all-button" type="button">Mute all</button>
+            </div>
         </div>
+        <!-- New tracks -->
+        <div class="track-column-div add-new-track-div">
         </div>
-        <div class="timeline-timer"></div>
-    </div>
+        <!-- Saved tracks -->
+        <div class="track-column-div">
+            <% for (track of song.tracks) { %>
+                <song-track trackId="<%= track.trackId %>"
+                            filename="<%= track.filename %>"
+                            title="<%= track.title %>"
+                            description="<%= track.description %>"
+                            created-by="<%= track.createdBy %>"
+                            delay="<%= track.delay ? track.delay : 0 %>"
+                            <% if (track.midiData != null) { %>
+                                midiData="<%= JSON.stringify(track.midiData) %>" %>
+                            <% } %>
+                            volume="<%= track.volume ? track.volume : 1 %>"
+                            saved="true">
+                </song-track>
+            <% } %>
+        </div>
 
-</song-div>
+        <div class="timeline hidden-div">
+            <div class="timeline-items">
+            <div class="timeline-item">
+                <span class="timeline-content">0</span>
+            </div>
+            </div>
+            <div class="timeline-timer"></div>
+        </div>
+
+    </song-div>
+
+</div>
 
 </body>
 

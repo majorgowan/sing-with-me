@@ -8,10 +8,10 @@ document.addEventListener("DOMContentLoaded", () => {
             e.stopPropagation(); // prevent triggering the document-level click handler
             userActionPopover.classList.toggle("hidden-div");
         });
-        userIconWrapper.addEventListener("pointerenter", (e) => {
+        userIconWrapper.addEventListener("mouseenter", (e) => {
             userActionPopover.classList.remove("hidden-div");
         });
-        userActionsWrapperDiv.addEventListener("pointerleave", (e) => {
+        userActionsWrapperDiv.addEventListener("mouseleave", (e) => {
             userActionPopover.classList.add("hidden-div");
         })
 
