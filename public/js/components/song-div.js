@@ -201,6 +201,20 @@ class Song extends HTMLElement {
                     track.seek(globalTime);
                 }
                 this.syncTimeline(globalTime, true);
+            } else if (e.target.closest(".chat-button")) {
+                e.preventDefault();
+                const chatOverlay = this.querySelector(".chat-overlay");
+                chatOverlay.classList.remove("hidden-div");
+                // TODO: add getter method to discover existing chats
+                //       and then method to add chat dynamically
+                //       gather chats in getSongInfo()
+                // TODO: better idea is to have a users array for the song so
+                //       we don't have to keep copying the users into track and chat info
+                //       will require some refactoring on the server side
+            } else if (e.target.closest(".close-chat-overlay")) {
+                e.preventDefault();
+                const chatOverlay = this.querySelector(".chat-overlay");
+                chatOverlay.classList.add("hidden-div");
             }
         });
     }

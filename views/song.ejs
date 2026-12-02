@@ -14,21 +14,38 @@
 
 <div id="welcome-overlay" class="full-overlay">
     <div>
-            To get started bzw. contribute, click<BR>
-            "Add new track" and "Record".<BR><BR>
-            Headphones recommended!<BR><BR>
+        To get started bzw. contribute, click<BR>
+        "Add new track" and "Record".<BR><BR>
+        Headphones recommended!<BR><BR>
     </div>
     <button id="lets-go-button" class="swm-button">Let's Go!</button>
 </div>
 
-<div id="whole-song-div">
 
-    <song-div song-id="<%= song.songId %>"
-              song-title="<%= song.title %>"
-              created-by="<%= song.creator.userid %>"
-              created-by-name="<%= song.creator.username %>"
-              bpm="<%= song.bpm %>"
-              time-signature="<%= song.timeSignature %>">
+<song-div song-id="<%= song.songId %>"
+          song-title="<%= song.title %>"
+          created-by="<%= song.creator.userid %>"
+          created-by-name="<%= song.creator.username %>"
+          bpm="<%= song.bpm %>"
+          time-signature="<%= song.timeSignature %>">
+
+    <div id="whole-song-div">
+
+        <div class="chat-overlay full-overlay hidden-div">
+            <button class="close-chat-overlay swm-button">&times;</button>
+            <div class="chat-history">
+                <% for (chat of song.chats || [] ) { %>
+                    <div>
+                        <span><%= chat.username %>:</span>
+                        <span><%= chat.message %></span>
+                    </div>
+                <% } %>
+            </div>
+            <div class="chat-window">
+                <textarea class="chat-textarea swm-textarea"
+                          placeholder="type message" rows="6"></textarea>
+            </div>
+        </div>
 
         <div class="song-head">
             <button class="chat-button swm-button">
@@ -89,7 +106,8 @@
                 <div class="song-head-subrow">
                     <label class="volume-slider-wrapper">
                         Volume:&ensp;
-                        <input type="range" class="play-record-volume-slider" min="0" max="100" value="30" list="play-record-vol-ticks">
+                        <input type="range" class="play-record-volume-slider" min="0" max="100" value="30"
+                               list="play-record-vol-ticks">
                         <datalist id="play-record-vol-ticks">
                             <option value="0"></option>
                             <option value="25"></option>
@@ -104,10 +122,12 @@
                 <div>
                     <button class="swm-button add-new-track-button" type="button"
                             data-username="<%= username %>"
-                            data-userid="<%= userid %>">Add new track</button>
+                            data-userid="<%= userid %>">Add new track
+                    </button>
                     <button class="swm-button add-chords-track-button" type="button"
                             data-username="<%= username %>"
-                            data-userid="<%= userid %>">Add chords track</button>
+                            data-userid="<%= userid %>">Add chords track
+                    </button>
                     <button class="swm-button save-song-button" type="button">Save Song</button>
                     <button class="swm-button download-song-button" type="button">Download Song</button>
                 </div>
@@ -132,9 +152,9 @@
                             created-by="<%= track.creator.userid %>"
                             created-by-name="<%= track.creator.username %>"
                             delay="<%= track.delay ? track.delay : 0 %>"
-                            <% if (track.midiData != null) { %>
-                                midiData="<%= JSON.stringify(track.midiData) %>" %>
-                            <% } %>
+                <% if (track.midiData != null) { %>
+                            midiData="<%= JSON.stringify(track.midiData) %>" %>
+                        <% } %>
                             volume="<%= track.volume ? track.volume : 1 %>"
                             saved="true">
                 </song-track>
@@ -143,16 +163,16 @@
 
         <div class="timeline hidden-div">
             <div class="timeline-items">
-            <div class="timeline-item">
-                <span class="timeline-content">0</span>
-            </div>
+                <div class="timeline-item">
+                    <span class="timeline-content">0</span>
+                </div>
             </div>
             <div class="timeline-timer"></div>
         </div>
 
-    </song-div>
+    </div>
 
-</div>
+</song-div>
 
 </body>
 
