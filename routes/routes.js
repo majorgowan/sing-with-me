@@ -310,6 +310,7 @@ router.get("/profile", async (req, res) => {
     );
 
     user.joined = user.joined.toISOString().slice(0, 10);
+    user.userId = user._id.toString();
 
     const mySongs = await dbInstance.collection("songs").find(
         {
@@ -337,6 +338,7 @@ router.get("/profile", async (req, res) => {
     }
 
     console.log(mySongs);
+    console.log(user);
 
     res.render("profile", {
         "csrfToken": req.csrfToken(),
@@ -344,6 +346,35 @@ router.get("/profile", async (req, res) => {
         "userid": req.session.userid,
         "user": user,
         "songs": mySongs
+    });
+});
+
+
+router.post("/updateprofile", async (req, res) => {
+
+    const { userId, about } = req.body;
+
+    if (userId !== req.session.userid) {
+        return res.status(404).json({"error": "unauthorized user"});
+    }
+
+    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
+    const updateResult = await dbInstance.collection("users").updateOne(
+        {
+            "_id": toId(userId)
+        },
+        {
+            "$set": {
+                "about": about
+            }
+        }
+    );
+
+    return res.status(200).json({
+        "message": "success",
+        "aboutMe": about,
+        "userId": userId,
+        "updateResult": updateResult
     });
 });
 

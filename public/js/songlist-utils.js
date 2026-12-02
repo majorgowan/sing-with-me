@@ -5,6 +5,7 @@ window.addEventListener("pageshow", (e) => {
         location.reload();
     }
 });
+
 document.addEventListener("DOMContentLoaded", () => {
     console.log("DOM Content Loaded!");
 

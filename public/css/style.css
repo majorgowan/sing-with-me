@@ -44,6 +44,7 @@ header {
     background-color: palegoldenrod;
     border-radius: 15px;
     border: none;
+    resize: none;
 }
 
 .login-form {
@@ -578,20 +579,27 @@ song-track, new-track {
 }
 
 #profile-div {
-    margin-left: 20px;
+    margin-left: 15px;
+    max-width: min(500px, 85%);
 }
 .swm-layout-form {
     display: grid;
-    grid-template-columns: max-content max-content; /* max-content 1fr; */
+    grid-template-columns: max-content 1fr; /* max-content 1fr; */
     gap: 1.5rem 1rem;
     align-items: start;
 }
 .swm-layout-form input {
     align-self: center;
-    max-width: 70%;
+    max-width: min(200px, 80%);
 }
 .swm-layout-form textarea {
-    max-width: 70%;
+    max-width: min(400px, 80%);
+    font-size: small;
+    resize: none;
+}
+.swm-layout-form .full-width {
+    grid-column: 1 / -1;
+    text-align: center;
 }
 #profile-about-me img {
     border-radius: 40%;

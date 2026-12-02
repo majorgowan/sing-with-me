@@ -3,7 +3,7 @@
 
 <head>
     <%- include("partials/head.ejs") %>
-    <!-- <script type="text/javascript" src="/js/song-utils.js"></script>-->
+    <script type="text/javascript" src="/js/profile-utils.js"></script>
 </head>
 
 <body>
@@ -15,17 +15,34 @@
     <div id="profile-about-me">
         <form class="swm-layout-form">
             <img src="/images/avatars/tenor.png">
-            <input type="text" class="swm-input" value="<%= user.username %>">
+            <input type="text" class="swm-input" value="<%= user.username %>" readonly>
 
             <label class="swm-label">Member since:</label>
             <%= user.joined %>
 
-            <label class="swm-label">About me:</label>
-            <textarea class="swm-textarea" rows=6 value="<%= user.about %>"></textarea>
+            <label class="swm-label">About <%= user.userId === userid ? 'me' : user.username %>:</label>
+            <textarea id="profile-about-textarea"
+                      class="swm-textarea" rows=6
+                      <%= user.userId === userid ? '' : 'readonly' %> ><%= user.about %></textarea>
+            <% if (user.userId === userid) { %>
+                <span class="full-width">
+                    <button id="update-about-button"
+                            data-user-id="<%= userid %>"
+                            class="swm-button">update</button>
+                </span>
+            <% } %>
+
+            <% if (user.userId !== userid) { %>
+                <label class="swm-label">Send <%= user.username %><BR> a message:</label>
+                <textarea id="send-message-textarea" class="swm-textarea" rows=6
+                          placeholder="message to <%= user.username %>"></textarea>
+
+                <span class="full-width"><button class="swm-button">send message</button></span>
+            <% } %>
         </form>
     </div>
     <div id="profile-songs-list">
-        <h4>Songs:</h4>
+        <h4>Contributions:</h4>
         <ul class="profile-list">
             <% for (song of songs) { %>
                     <li class=<%= song.created ? "bold-list-item" : "" %>><a href="/song?songId=<%= song.songId %>"><%= song.title %></a></li>
