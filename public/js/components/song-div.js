@@ -135,7 +135,8 @@ class Song extends HTMLElement {
                     }
                 }
 
-                const songInfo = this.getSongData(true);
+                const songInfo = this.getSongData();
+                console.log(songInfo);
                 songInfo.modified = new Date();
 
                 if (!songInfo.title) {

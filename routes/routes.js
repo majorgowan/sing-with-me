@@ -138,7 +138,7 @@ router.get("/song", async (req, res) => {
             {
                 "$lookup": {
                     "from": "users",
-                    "localField": "createdBy",
+                    "localField": "tracks.createdBy",
                     "foreignField": "_id",
                     "as": "tracks.creator"
                 }
@@ -159,6 +159,7 @@ router.get("/song", async (req, res) => {
             {
                 "$group": {
                     "_id": "$_id",
+                    "songId": { "$first": "$songId" },
                     "title": { "$first": "$title" },
                     "createdBy": { "$first": "$createdBy" },
                     "creator": { "$first": "$creator" },
@@ -173,8 +174,8 @@ router.get("/song", async (req, res) => {
 
         song = songArray[0] || null;
 
-        console.log(song);
-        // console.dir(song, {"depth": null});
+        // console.log(song);
+        console.dir(song, {"depth": null});
 
     }
 
@@ -197,7 +198,12 @@ router.post("/savesong", async (req, res) => {
 
     // convert creator id to mongo Object
     songInfo.createdBy = toId(songInfo.createdBy);
+    // also track creators ...
+    for (const track of songInfo.tracks) {
+        track.createdBy = toId(track.createdBy);
+    }
 
+    console.log(songInfo.songId);
     const songId = songInfo.songId || crypto.randomUUID(); // Generate a 64-char token
     console.log(songId);
     songInfo.songId = songId;
