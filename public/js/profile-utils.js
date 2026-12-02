@@ -24,7 +24,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             );
 
+            if (result.ok) {
+                updateAboutButton.disabled = true;
+            }
+
             console.log(result);
+        });
+
+        profileAboutTextarea.addEventListener("input", async (e) => {
+            e.preventDefault();
+            updateAboutButton.disabled = false;
         });
     }
 
