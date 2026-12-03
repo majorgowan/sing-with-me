@@ -25,12 +25,27 @@ class Song extends HTMLElement {
         return this.querySelectorAll("song-track, new-track");
     }
 
+    get chats() {
+        return this.querySelectorAll("song-chat-chat");
+    }
+
     get widestTrackWidth() {
         // get the full width of the widest track
         return Array.from(this.tracks).reduce((maxWidth, track) => {
             return Math.max(maxWidth,
                 parseFloat(track.style.left) + parseFloat(getComputedStyle(track).width));
         }, 0);
+    }
+
+    createChat(createdBy, createdByName, text) {
+        const el = document.createElement("div");
+        el.classList.add("song-chat-chat");
+        el.innerHTML = `
+            <input type="hidden" class="chat-created-by" value=${createdBy}>
+            <div class="chat-created-by-name">${createdByName}</div>
+            <div class="chat-text">${text}</div>
+        `;
+        return el;
     }
 
     render() {
@@ -211,11 +226,38 @@ class Song extends HTMLElement {
                 // TODO: better idea is to have a users array for the song so
                 //       we don't have to keep copying the users into track and chat info
                 //       will require some refactoring on the server side
+            } else if (e.target.closest(".chat-submit-button")) {
+                const chatHistory = this.querySelector(".chat-history");
+                const chatTextarea = this.querySelector(".chat-textarea");
+                const chatSubmitButton = this.querySelector(".chat-submit-button");
+                const createdBy = chatSubmitButton.dataset.userid;
+                const createdByUser = chatSubmitButton.dataset.username;
+                const chatText = chatTextarea.value;
+                const newChat = this.createChat(createdBy, createdByUser, chatText);
+                chatHistory.appendChild(newChat);
+                console.log(this.chats);
+                // scroll the chat history to the bottom
+                chatHistory.scrollTo({
+                    "top": chatHistory.scrollHeight,
+                    "behavior": "smooth"
+                });
+                // clear the textarea and disable the submit button
+                chatSubmitButton.disabled = true;
+                chatTextarea.value = "";
             } else if (e.target.closest(".close-chat-overlay")) {
                 e.preventDefault();
                 const chatOverlay = this.querySelector(".chat-overlay");
                 chatOverlay.classList.add("hidden-div");
             }
+        });
+
+        this.addEventListener("input", (e) => {
+            if (e.target.closest(".chat-textarea")) {
+                const chatTextarea = this.querySelector(".chat-textarea");
+                const chatSubmitButton = this.querySelector(".chat-submit-button");
+                if (chatTextarea.value.length > 0) chatSubmitButton.disabled = false;
+            }
+
         });
     }
 
@@ -225,6 +267,16 @@ class Song extends HTMLElement {
             .filter(trackData => {
                 return (!onlySaved || trackData.saved === "true")
             });
+
+        // get chats
+        const songChats = Array.from(this.chats)
+            .map(chat => (
+                {
+                    "createdBy": chat.querySelector(".chat-created-by").textContent,
+                    "text": chat.querySelector(".chat-text").textContent
+                }
+            ));
+
         return {
             "songId": this.getAttribute("song-id"),
             "title": this.querySelector(".song-title-input").value,
@@ -233,7 +285,8 @@ class Song extends HTMLElement {
             "createdBy": this.getAttribute("created-by"),
             "forkedFrom": "",
             "impressions": 0,
-            "tracks": songTrackInfo
+            "tracks": songTrackInfo,
+            "chats": songChats
         };
     }
 

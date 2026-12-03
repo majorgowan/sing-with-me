@@ -599,24 +599,65 @@ song-track, new-track {
     display: flex;
     flex-direction: column;
 }
-.chat-history {
-    display: flex;
-    flex-direction: column;
-}
-.chat-window {
+.chat-container {
     position: absolute;
     bottom: 0;
-    width: 90%;
-    padding: 50px;
+    height: 100%;
+    width: 80%;
     display: flex;
+    flex-direction: column;
+    padding: 50px;
+}
+.chat-history {
+    flex: 1;
+    display: grid !important;
+    grid-template-columns: auto 1fr; /* max-content 1fr; */
+    gap: 1.5rem 1rem;
+    align-items: start;
+    align-content: start;
+    min-height: 0;
+    margin-top: 80px;
+    padding-right: 20px;
+    padding-bottom: 20px;
+    overflow-y: auto;
+}
+.chat-history .song-chat-chat {
+    display: contents;
+}
+.chat-created-by-name {
+    border-radius: 15px;
+    padding: 5px;
+    font-weight: bold;
+    background-color: palegoldenrod;
+    font-size: large;
+}
+.chat-history .chat-text {
+    display: block;
+    border-radius: 15px;
+    padding: 10px;
+    background-color: palegoldenrod;
+    font-size: medium;
+    justify-self: start;
+    justify-content: flex-start;
+    text-align: left;
+    white-space: pre-wrap;
+}
+.chat-window {
+    display: flex;
+    flex-direction: row;
+    margin-top: 40px;
 }
 .chat-textarea {
+    padding: 10px;
     width: min(400px, 90%);
+}
+.chat-submit-button {
+    margin: 40px 20px;
 }
 .close-chat-overlay {
     position: absolute;
-    top: 10px;
-    right: 10px;
+    top: 20px;
+    left: 20px;
     font-size: large;
     font-weight: bold;
 }

@@ -82,6 +82,7 @@ router.get("/song", async (req, res) => {
     console.log("requested song id", songId);
 
     let song;
+    let songUsers = [];
 
     if (!songId) {
         song = {
@@ -100,82 +101,44 @@ router.get("/song", async (req, res) => {
     } else {
         // fetch the song metadata from Mongo and load the song page
         const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
-        // song = await dbInstance.collection("songs").findOne({"songId": songId});
-        // use an aggregation to get all user details for each track
-        // (alternative would be to fetch users involved in the song
-        //  and then map details into tracks --- would be more readable and cleaner)
-        const songArray = await dbInstance.collection("songs").aggregate([
+
+        song = await dbInstance.collection("songs").findOne(
             {
-                "$match": {
-                    "songId": songId
+                "songId": songId
+            }
+        );
+
+        // cast createdBy to string for client side sanity
+        song.createdBy = song.createdBy.toString();
+        console.log(song.createdBy);
+
+        // build list of distinct users in chats and tracks (as mongo ObjectIds for query sanity)
+        const songUsersList = [...new Set([
+            song.createdBy,
+            ...(song.tracks?.map(t => t.createdBy.toString()) ?? []),
+            ...(song.chats?.map(c => c.createdBy.toString()) ?? [])
+        ].filter(Boolean))].map(id => toId(id));
+
+        console.log(songUsersList);
+
+        // get object mapping userIds to user info
+        const songUsersArray = await dbInstance.collection("users").find(
+            {
+                "_id": {
+                    "$in": songUsersList
                 }
             },
             {
-                "$lookup": {
-                    "from": "users",
-                    "localField": "createdBy",
-                    "foreignField": "_id",
-                    "as": "creator"
-                }
-            },
-            {
-                "$unwind": "$creator"
-            },
-            {
-                "$addFields": {
-                    "creator.userid": { "$toString": "$creator._id" }
-                }
-            },
-            {
-                "$project": {
-                    "creator._id": 0,
-                    "creator.password": 0
-                }
-            },
-            {
-                "$unwind": "$tracks"
-            },
-            {
-                "$lookup": {
-                    "from": "users",
-                    "localField": "tracks.createdBy",
-                    "foreignField": "_id",
-                    "as": "tracks.creator"
-                }
-            },
-            {
-                "$unwind": {
-                    "path": "$tracks.creator",
-                    "preserveNullAndEmptyArrays": true
-                }
-            },
-            {
-                "$addFields": {
-                    "tracks.creator.userid": {
-                        "$toString": "$tracks.creator._id"
-                    }
-                }
-            },
-            {
-                "$group": {
-                    "_id": "$_id",
-                    "songId": { "$first": "$songId" },
-                    "title": { "$first": "$title" },
-                    "createdBy": { "$first": "$createdBy" },
-                    "creator": { "$first": "$creator" },
-                    "bpm": {"$first": "$bpm" },
-                    "timeSignature": {"$first": "$timeSignature" },
-                    "forkedFrom": {"$first": "$forkedFrom" },
-                    "impressions": {"$first": "$impressions" },
-                    "tracks": { "$push": "$tracks" }
+                "projection": {
+                    "password": 0
                 }
             }
-        ]).toArray();
+        ).toArray();
+        songUsers = Object.fromEntries(
+            songUsersArray.map(({ _id, ...rest }) => [_id.toString(), rest])
+        );
 
-        song = songArray[0] || null;
-
-        // console.log(song);
-        console.dir(song, {"depth": null});
+        console.log(songUsers);
 
     }
 
@@ -183,7 +146,8 @@ router.get("/song", async (req, res) => {
         "csrfToken": req.csrfToken(),
         "username": req.session.username,
         "userid": req.session.userid,
-        "song": song
+        "song": song,
+        "songUsers": songUsers
     });
 });
 

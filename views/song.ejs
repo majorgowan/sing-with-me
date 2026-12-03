@@ -24,8 +24,8 @@
 
 <song-div song-id="<%= song.songId %>"
           song-title="<%= song.title %>"
-          created-by="<%= song.creator.userid %>"
-          created-by-name="<%= song.creator.username %>"
+          created-by="<%= song.createdBy %>"
+          created-by-name="<%= songUsers[song.createdBy].username %>"
           bpm="<%= song.bpm %>"
           time-signature="<%= song.timeSignature %>">
 
@@ -33,17 +33,24 @@
 
         <div class="chat-overlay full-overlay hidden-div">
             <button class="close-chat-overlay swm-button">&times;</button>
-            <div class="chat-history">
-                <% for (chat of song.chats || [] ) { %>
-                    <div>
-                        <span><%= chat.username %>:</span>
-                        <span><%= chat.message %></span>
-                    </div>
-                <% } %>
-            </div>
-            <div class="chat-window">
-                <textarea class="chat-textarea swm-textarea"
-                          placeholder="type message" rows="6"></textarea>
+            <div class="chat-container">
+                <div class="chat-history">
+                    <% for (chat of song.chats || [] ) { %>
+                        <div class="song-chat-chat">
+                            <input type="hidden" class="chat-created-by" value="<%= chat.createdBy %>">
+                            <div class="chat-created-by-name"><%= songUsers[chat.createdBy].username %></div>
+                            <div class="chat-text"><%= chat.message %></div>
+                        </div>
+                    <% } %>
+                </div>
+                <div class="chat-window">
+                    <textarea class="chat-textarea swm-textarea"
+                              placeholder="type message" rows="6"></textarea>
+                    <button class="chat-submit-button swm-button"
+                            data-username="<%= username %>"
+                            data-userid="<%= userid %>"
+                            disabled>submit</button>
+                </div>
             </div>
         </div>
 
@@ -149,8 +156,8 @@
                             filename="<%= track.filename %>"
                             title="<%= track.title %>"
                             description="<%= track.description %>"
-                            created-by="<%= track.creator.userid %>"
-                            created-by-name="<%= track.creator.username %>"
+                            created-by="<%= track.createdBy %>"
+                            created-by-name="<%= songUsers[track.createdBy].username %>"
                             delay="<%= track.delay ? track.delay : 0 %>"
                 <% if (track.midiData != null) { %>
                             midiData="<%= JSON.stringify(track.midiData) %>" %>
