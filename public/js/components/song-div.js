@@ -26,7 +26,7 @@ class Song extends HTMLElement {
     }
 
     get chats() {
-        return this.querySelectorAll("song-chat-chat");
+        return this.querySelectorAll(".song-chat-chat");
     }
 
     get widestTrackWidth() {
@@ -235,7 +235,6 @@ class Song extends HTMLElement {
                 const chatText = chatTextarea.value;
                 const newChat = this.createChat(createdBy, createdByUser, chatText);
                 chatHistory.appendChild(newChat);
-                console.log(this.chats);
                 // scroll the chat history to the bottom
                 chatHistory.scrollTo({
                     "top": chatHistory.scrollHeight,
@@ -244,6 +243,8 @@ class Song extends HTMLElement {
                 // clear the textarea and disable the submit button
                 chatSubmitButton.disabled = true;
                 chatTextarea.value = "";
+                // TODO: use fetch API to update chat (rather than requiring a SaveSong)
+
             } else if (e.target.closest(".close-chat-overlay")) {
                 e.preventDefault();
                 const chatOverlay = this.querySelector(".chat-overlay");
@@ -272,7 +273,7 @@ class Song extends HTMLElement {
         const songChats = Array.from(this.chats)
             .map(chat => (
                 {
-                    "createdBy": chat.querySelector(".chat-created-by").textContent,
+                    "createdBy": chat.querySelector(".chat-created-by").value,
                     "text": chat.querySelector(".chat-text").textContent
                 }
             ));
