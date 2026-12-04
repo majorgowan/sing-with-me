@@ -1,6 +1,7 @@
 import express from "express";
 import { analyze } from "../utils/cerebras.js";
 import { parseFromLLM } from "json-llm-repair";
+import { connectToDatabase, toId } from "../utils/db.js";
 
 const router = express.Router();
 
@@ -39,5 +40,45 @@ router.post("/compose", async (req, res) => {
     }
 
 });
+
+
+router.get("/update/songlist", async (req, res) => {
+
+    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
+
+    const songList = await dbInstance.collection("songs").aggregate([
+        {
+            "$lookup": {
+                "from": "users",
+                "localField": "createdBy",
+                "foreignField": "_id",
+                "as": "creator"
+            }
+        },
+        {
+            "$unwind": "$creator"
+        },
+        {
+            "$addFields": {
+                "creator.userid": { "$toString": "$creator._id" }
+            }
+        },
+        {
+            "$project": {
+                "creator._id": 0,
+                "creator.password": 0
+            }
+        }
+    ]).toArray();
+
+    // don't cache song list so that back-button will get up-to-date list every time
+    res.set("Cache-Control", "no-store");
+
+    return res.json( {
+        "songList": songList
+    });
+
+});
+
 
 export default router;

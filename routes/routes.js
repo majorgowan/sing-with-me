@@ -20,57 +20,13 @@ router.get("/songlist", async (req, res) => {
         return res.redirect("/");
     }
 
-    // fetch songlist from Mongo
-    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
-    // const songList = await dbInstance.collection("songs").find(
-    //     {
-    //     },
-    //     {
-    //         "_id": 1,
-    //         "songId": 1,
-    //         "title": 1,
-    //         "createdBy": 1,
-    //         "dateCreated": 1
-    //     }
-    // ).toArray();
-
-    const songList = await dbInstance.collection("songs").aggregate([
-        {
-            "$lookup": {
-                "from": "users",
-                "localField": "createdBy",
-                "foreignField": "_id",
-                "as": "creator"
-            }
-        },
-        {
-            "$unwind": "$creator"
-        },
-        {
-            "$addFields": {
-                "creator.userid": { "$toString": "$creator._id" }
-            }
-        },
-        {
-            "$project": {
-                "creator._id": 0,
-                "creator.password": 0
-            }
-        }
-    ]).toArray();
-
-    console.log(songList);
-
-    // don't cache song list so that back-button will get up-to-date list every time
-    res.set("Cache-Control", "no-store");
+    // use api_routes update-song-list route to get data
 
     return res.render("songlist", {
         "csrfToken": req.csrfToken(),
         "userid": req.session.userid,
-        "username": req.session.username,
-        "songList": songList
+        "username": req.session.username
     });
-    //return res.json({"username": req.session.username, "songs": [{"title": "phoenix"}, {"title": "time I get to"}]});
 });
 
 

@@ -5,7 +5,7 @@
     <%- include("partials/head.ejs") %>
     <script type="module" src="/js/components/song-div.js"></script>
     <script type="module" src="/js/components/song-track.js"></script>
-    <script type="text/javascript" src="/js/song-utils.js"></script>
+    <script type="module" src="/js/song-utils.js"></script>
 </head>
 
 <body>
@@ -35,6 +35,7 @@
             <button class="close-chat-overlay swm-button">&times;</button>
             <div class="chat-container">
                 <div class="chat-history">
+                    <!-- TODO: have delete chat button for own chats -->
                     <% for (chat of song.chats || [] ) { %>
                         <div class="song-chat-chat">
                             <input type="hidden" class="chat-created-by" value="<%= chat.createdBy %>">
