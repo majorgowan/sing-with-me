@@ -81,4 +81,83 @@ router.get("/update/songlist", async (req, res) => {
 });
 
 
+router.get("/update/chat", async (req, res) => {
+    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
+
+    const { songId } = req.query;
+
+    if (!songId) {
+        return res.json({
+            "message": "no songId",
+            "chats": [],
+            "songUsers": []
+        })
+    }
+
+    const song = await dbInstance.collection("songs").findOne(
+        {
+            "songId": songId
+        },
+        {
+            "projection": {
+                "_id": 0,
+                "chats": 1
+            }
+        }
+    );
+
+    const songUsersList = [...new Set([
+        ...(song.chats?.map(c => c.createdBy.toString()) ?? [])
+    ].filter(Boolean))].map(id => toId(id));
+
+    // get object mapping userIds to user info
+    const songUsersArray = await dbInstance.collection("users").find(
+        {
+            "_id": {
+                "$in": songUsersList
+            }
+        },
+        {
+            "projection": {
+                "password": 0
+            }
+        }
+    ).toArray();
+
+    const songUsers = Object.fromEntries(
+        songUsersArray.map(({ _id, ...rest }) => [_id.toString(), rest])
+    );
+
+    return res.json({
+        "chats": song.chats,
+        "chatUsers": songUsers
+    });
+});
+
+
+router.post("/post/chat", async (req, res) => {
+    const { songId, userId, text } = req.body;
+
+    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
+
+    const updateResult = await dbInstance.collection("songs").updateOne(
+        {
+            "songId": songId
+        },
+        {
+            "$addToSet": {
+                "chats": {
+                    "createdBy": toId(userId),
+                    "text": text
+                }
+            }
+        }
+    )
+
+    console.log(`added chat to song ${songId}`);
+
+    res.status(200).json(updateResult);
+});
+
+
 export default router;

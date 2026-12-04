@@ -4,6 +4,7 @@ import {
     midifyChords,
     deleteAudioFromS3,
 } from "../utils.js";
+import { Poller } from "../poller.js";
 
 
 class Song extends HTMLElement {
@@ -15,10 +16,29 @@ class Song extends HTMLElement {
         this.attachListeners();
         this.globalTime = 0;
         this.leftTimelineMargin = 0;
+        this.chatUsers = [];
+        this.chatChats = [];
+
+        const songId = this.getAttribute("song-id") || "";
+
+        this._poller = new Poller({
+            "url": `/api/update/chat?songId=${songId}`,
+            "interval": 30000,
+            "onNew": (data) => {
+                if (data.chats && data.chats.length > 0) {
+                    this.chatChats = data.chats;
+                    this.chatUsers = data.chatUsers;
+                }
+                console.log(new Date());
+                console.log(data);
+            }
+        });
+        this._poller.start();
     }
 
     disconnectedCallback() {
         this.#observer.disconnect();
+        this._poller?.stop();
     }
 
     get tracks() {
@@ -46,6 +66,44 @@ class Song extends HTMLElement {
             <div class="chat-text">${text}</div>
         `;
         return el;
+    }
+
+    renderChats() {
+        const chatHistory = this.querySelector(".chat-history");
+        chatHistory.innerHTML = this.chatChats.map((chat) =>
+            `<div class="song-chat-chat">
+                <input type="hidden" class="chat-created-by" value="${chat.createdBy}">
+                <div class="chat-created-by-name">${this.chatUsers[chat.createdBy].username}</div>
+                <div class="chat-text">${chat.text}</div>
+            </div>`
+        ).join("");
+    }
+
+    async postChat(text) {
+        // TODO: push chat to server on submit button
+        //       and then renderChats instead of creating new element in place
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+        const userId = document.querySelector('meta[name="userid"]').content;
+        const songId = this.getAttribute("song-id") || "";
+        if (songId) {
+            // post fetch request
+            const postResult = await fetch("/api/post/chat", {
+                "method": "POST",
+                "credentials": "same-origin",
+                "headers": {
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": csrfToken,
+                },
+                "body": JSON.stringify({
+                    "songId": songId,
+                    "userId": userId,
+                    "text": text
+                }),
+            });
+            console.log(await postResult);
+
+            // TODO: if post successful, update chatChats bzw. chatUsers and renderChats immediately
+        }
     }
 
     render() {
@@ -218,6 +276,7 @@ class Song extends HTMLElement {
                 this.syncTimeline(globalTime, true);
             } else if (e.target.closest(".chat-button")) {
                 e.preventDefault();
+                this.renderChats();
                 const chatOverlay = this.querySelector(".chat-overlay");
                 chatOverlay.classList.remove("hidden-div");
                 // TODO: add getter method to discover existing chats
@@ -233,13 +292,16 @@ class Song extends HTMLElement {
                 const createdBy = chatSubmitButton.dataset.userid;
                 const createdByUser = chatSubmitButton.dataset.username;
                 const chatText = chatTextarea.value;
-                const newChat = this.createChat(createdBy, createdByUser, chatText);
-                chatHistory.appendChild(newChat);
-                // scroll the chat history to the bottom
-                chatHistory.scrollTo({
-                    "top": chatHistory.scrollHeight,
-                    "behavior": "smooth"
-                });
+
+                await this.postChat(chatText);
+
+                // const newChat = this.createChat(createdBy, createdByUser, chatText);
+                // chatHistory.appendChild(newChat);
+                // // scroll the chat history to the bottom
+                // chatHistory.scrollTo({
+                //     "top": chatHistory.scrollHeight,
+                //     "behavior": "smooth"
+                // });
                 // clear the textarea and disable the submit button
                 chatSubmitButton.disabled = true;
                 chatTextarea.value = "";

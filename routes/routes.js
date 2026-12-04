@@ -68,6 +68,8 @@ router.get("/song", async (req, res) => {
         song.createdBy = song.createdBy.toString();
         console.log(song.createdBy);
 
+        console.log(song.chats);
+
         // build list of distinct users in chats and tracks (as mongo ObjectIds for query sanity)
         const songUsersList = [...new Set([
             song.createdBy,
@@ -122,6 +124,14 @@ router.post("/savesong", async (req, res) => {
     for (const track of songInfo.tracks) {
         track.createdBy = toId(track.createdBy);
     }
+    // TODO: chats are going to be posted via the API in future
+    // also chat creators ...
+    if (songInfo.chats) {
+        for (const chat of songInfo.chats) {
+            chat.createdBy = toId(chat.createdBy);
+        }
+    }
+
 
     console.log(songInfo.songId);
     const songId = songInfo.songId || crypto.randomUUID(); // Generate a 64-char token

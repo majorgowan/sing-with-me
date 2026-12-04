@@ -13,9 +13,10 @@ export class Poller {
     async #tick() {
         try {
             // if using a cursor to keep track of last update
+            const url = new URL(this.url, location.origin);
             const cursor = this.getCursor?.();
-            const qs = cursor != null ? `?after=${cursor}` : '';
-            const res = await fetch(this.url + qs);
+            if (cursor != null) url.searchParams.set("after", cursor);
+            const res = await fetch(this.url);
             if (res.status === 304) return;
             const data = await res.json();
             this.onNew(data);

@@ -36,13 +36,6 @@
             <div class="chat-container">
                 <div class="chat-history">
                     <!-- TODO: have delete chat button for own chats -->
-                    <% for (chat of song.chats || [] ) { %>
-                        <div class="song-chat-chat">
-                            <input type="hidden" class="chat-created-by" value="<%= chat.createdBy %>">
-                            <div class="chat-created-by-name"><%= songUsers[chat.createdBy].username %></div>
-                            <div class="chat-text"><%= chat.text %></div>
-                        </div>
-                    <% } %>
                 </div>
                 <div class="chat-window">
                     <textarea class="chat-textarea swm-textarea"
