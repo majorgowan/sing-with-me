@@ -136,7 +136,7 @@ router.get("/update/chat", async (req, res) => {
 
 
 router.post("/post/chat", async (req, res) => {
-    const { songId, userId, text } = req.body;
+    const { songId, userId, text, postTime } = req.body;
 
     const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
 
@@ -148,7 +148,8 @@ router.post("/post/chat", async (req, res) => {
             "$addToSet": {
                 "chats": {
                     "createdBy": toId(userId),
-                    "text": text
+                    "text": text,
+                    "postTime": postTime
                 }
             }
         }

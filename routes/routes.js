@@ -38,7 +38,10 @@ router.get("/song", async (req, res) => {
     console.log("requested song id", songId);
 
     let song;
-    let songUsers = [];
+    let songUsersArray;
+
+    // dbInstance for retrieving song info bzw. user info
+    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
 
     if (!songId) {
         song = {
@@ -48,16 +51,23 @@ router.get("/song", async (req, res) => {
             "bpm": 100,
             "timeSignature": 4,
             "createdBy": toId(req.session.userid),
-            "creator": {
-                "username": req.session.username,
-                "userid": req.session.userid
-            },
             "date": new Date()
         }
+
+        // add user to songUsers
+        songUsersArray = await dbInstance.collection("users").find(
+            {
+                "_id": toId(req.session.userid)
+            },
+            {
+                "projection": {
+                    "password": 0
+                }
+            }
+        ).toArray();
+
     } else {
         // fetch the song metadata from Mongo and load the song page
-        const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
-
         song = await dbInstance.collection("songs").findOne(
             {
                 "songId": songId
@@ -80,7 +90,7 @@ router.get("/song", async (req, res) => {
         console.log(songUsersList);
 
         // get object mapping userIds to user info
-        const songUsersArray = await dbInstance.collection("users").find(
+        songUsersArray = await dbInstance.collection("users").find(
             {
                 "_id": {
                     "$in": songUsersList
@@ -92,13 +102,13 @@ router.get("/song", async (req, res) => {
                 }
             }
         ).toArray();
-        songUsers = Object.fromEntries(
-            songUsersArray.map(({ _id, ...rest }) => [_id.toString(), rest])
-        );
-
-        console.log(songUsers);
 
     }
+
+    const songUsers = Object.fromEntries(
+        songUsersArray.map(({ _id, ...rest }) => [_id.toString(), rest])
+    );
+    console.log(songUsers);
 
     return res.render("song", {
         "csrfToken": req.csrfToken(),
@@ -132,6 +142,8 @@ router.post("/savesong", async (req, res) => {
         }
     }
 
+    // if songInfo contains songId already, remove chats since they are already on server
+    if (songInfo.songId) delete songInfo.chats;
 
     console.log(songInfo.songId);
     const songId = songInfo.songId || crypto.randomUUID(); // Generate a 64-char token
@@ -139,11 +151,15 @@ router.post("/savesong", async (req, res) => {
     songInfo.songId = songId;
 
     const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
-    const saveResult = await dbInstance.collection("songs").replaceOne(
+    const saveResult = await dbInstance.collection("songs").updateOne(
         {
             "songId": songId
         },
-        songInfo,
+        {
+            "$set": {
+                ...songInfo
+            }
+        },
         {
             "upsert": true
         }

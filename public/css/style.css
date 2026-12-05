@@ -634,10 +634,16 @@ song-track, new-track {
     overflow-y: auto;
 }
 .chat-history .song-chat-chat {
+    position: relative;
     display: contents;
 }
 .chat-history .song-chat-chat div {
-    background-color: lightsteelblue;
+    background-color: aliceblue;
+}
+.chat-history {
+    /* Standard (Firefox, Chrome 121+) */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(128, 128, 128, 0.6) transparent;
 }
 .chat-created-by-name {
     border-radius: 15px;
@@ -646,13 +652,29 @@ song-track, new-track {
     font-size: large;
 }
 .chat-history .chat-text {
+    position: relative;
     display: block;
-    border-radius: 15px;
+    border-radius: 10px;
     padding: 10px;
-    filter: brightness(1.2);
     font-size: medium;
     justify-self: start;
     justify-content: flex-start;
+    text-align: left;
+    white-space: normal;
+}
+.chat-history .chat-post-time {
+    position: absolute;
+    top: 3px;
+    left: 8px;
+    font-style: italic;
+    color: darkslategrey;
+    font-size: small;
+}
+.chat-history .chat-text-text {
+    padding-top: 0.8em;
+}
+.chat-history .chat-text-text span {
+    font-family: "Manrope", system-ui, sans-serif;
     text-align: left;
     white-space: pre-wrap;
 }

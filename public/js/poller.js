@@ -16,7 +16,7 @@ export class Poller {
             const url = new URL(this.url, location.origin);
             const cursor = this.getCursor?.();
             if (cursor != null) url.searchParams.set("after", cursor);
-            const res = await fetch(this.url);
+            const res = await fetch(url);
             if (res.status === 304) return;
             const data = await res.json();
             this.onNew(data);
@@ -38,6 +38,10 @@ export class Poller {
         clearInterval(this.#timer);
         this.#timer = null;
         document.removeEventListener("visibilitychange", this.#onVis);
+    }
+
+    refresh() {
+        this.#tick();
     }
 
     #onVis = () => (document.hidden ? this.stop() : this.start());

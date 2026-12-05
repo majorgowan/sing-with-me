@@ -25,7 +25,7 @@ class Song extends HTMLElement {
             "url": `/api/update/chat?songId=${songId}`,
             "interval": 30000,
             "onNew": (data) => {
-                if (data.chats && data.chats.length > 0) {
+                if (songId && data.chats && data.chats.length > 0) {
                     this.chatChats = data.chats;
                     this.chatUsers = data.chatUsers;
                 }
@@ -57,34 +57,60 @@ class Song extends HTMLElement {
         }, 0);
     }
 
-    createChat(createdBy, createdByName, text) {
-        const el = document.createElement("div");
-        el.classList.add("song-chat-chat");
-        el.innerHTML = `
-            <input type="hidden" class="chat-created-by" value=${createdBy}>
-            <div class="chat-created-by-name">${createdByName}</div>
-            <div class="chat-text">${text}</div>
-        `;
-        return el;
+    #formatTime(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        const date = d.toLocaleDateString("en-CA", { year: "numeric", month: "2-digit", day: "2-digit" });
+        const time = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        return `${date} ${time}`;
     }
 
     renderChats() {
         const chatHistory = this.querySelector(".chat-history");
+        console.log("YOU DOG YOU!!!!", this.chatChats);
         chatHistory.innerHTML = this.chatChats.map((chat) =>
             `<div class="song-chat-chat">
                 <input type="hidden" class="chat-created-by" value="${chat.createdBy}">
                 <div class="chat-created-by-name">${this.chatUsers[chat.createdBy].username}</div>
-                <div class="chat-text">${chat.text}</div>
+                <div class="chat-text">
+                    <div class="chat-post-time">
+                        ${this.#formatTime(chat.postTime)}
+                    </div>
+                    <div class="chat-text-text">
+                        <span>${chat.text}</span>
+                    </div>
+                </div>
             </div>`
         ).join("");
+
+        // scroll the chat history to the bottom
+        chatHistory.scrollTo({
+            "top": chatHistory.scrollHeight,
+            "behavior": "smooth"
+        });
     }
 
-    async postChat(text) {
+    async postChat(text, postTime) {
         // TODO: push chat to server on submit button
         //       and then renderChats instead of creating new element in place
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
         const userId = document.querySelector('meta[name="userid"]').content;
+        const username = document.querySelector('meta[name="username"]').content;
         const songId = this.getAttribute("song-id") || "";
+
+        const pushChatLocally = () => {
+            this.chatUsers[userId] = {
+                "username": username
+            };
+            this.chatChats.push(
+                {
+                    "createdBy": userId,
+                    "text": text,
+                    "postTime": postTime
+                }
+            );
+        }
+
         if (songId) {
             // post fetch request
             const postResult = await fetch("/api/post/chat", {
@@ -97,13 +123,20 @@ class Song extends HTMLElement {
                 "body": JSON.stringify({
                     "songId": songId,
                     "userId": userId,
-                    "text": text
+                    "text": text,
+                    "postTime": postTime
                 }),
             });
-            console.log(await postResult);
 
             // TODO: if post successful, update chatChats bzw. chatUsers and renderChats immediately
+            if (postResult.ok) pushChatLocally();
+
+        } else {
+            console.log("new song ... chats local ...");
+            pushChatLocally();
         }
+
+        this.renderChats();
     }
 
     render() {
@@ -276,37 +309,17 @@ class Song extends HTMLElement {
                 this.syncTimeline(globalTime, true);
             } else if (e.target.closest(".chat-button")) {
                 e.preventDefault();
-                this.renderChats();
                 const chatOverlay = this.querySelector(".chat-overlay");
                 chatOverlay.classList.remove("hidden-div");
-                // TODO: add getter method to discover existing chats
-                //       and then method to add chat dynamically
-                //       gather chats in getSongInfo()
-                // TODO: better idea is to have a users array for the song so
-                //       we don't have to keep copying the users into track and chat info
-                //       will require some refactoring on the server side
+                this.renderChats();
             } else if (e.target.closest(".chat-submit-button")) {
-                const chatHistory = this.querySelector(".chat-history");
                 const chatTextarea = this.querySelector(".chat-textarea");
                 const chatSubmitButton = this.querySelector(".chat-submit-button");
-                const createdBy = chatSubmitButton.dataset.userid;
-                const createdByUser = chatSubmitButton.dataset.username;
                 const chatText = chatTextarea.value;
-
-                await this.postChat(chatText);
-
-                // const newChat = this.createChat(createdBy, createdByUser, chatText);
-                // chatHistory.appendChild(newChat);
-                // // scroll the chat history to the bottom
-                // chatHistory.scrollTo({
-                //     "top": chatHistory.scrollHeight,
-                //     "behavior": "smooth"
-                // });
-                // clear the textarea and disable the submit button
+                const postTime = new Date();
+                await this.postChat(chatText, postTime);
                 chatSubmitButton.disabled = true;
                 chatTextarea.value = "";
-                // TODO: use fetch API to update chat (rather than requiring a SaveSong)
-
             } else if (e.target.closest(".close-chat-overlay")) {
                 e.preventDefault();
                 const chatOverlay = this.querySelector(".chat-overlay");
