@@ -68,20 +68,24 @@ class Song extends HTMLElement {
     renderChats() {
         const chatHistory = this.querySelector(".chat-history");
         console.log("YOU DOG YOU!!!!", this.chatChats);
-        chatHistory.innerHTML = this.chatChats.map((chat) =>
-            `<div class="song-chat-chat">
-                <input type="hidden" class="chat-created-by" value="${chat.createdBy}">
-                <div class="chat-created-by-name">${this.chatUsers[chat.createdBy].username}</div>
-                <div class="chat-text">
-                    <div class="chat-post-time">
-                        ${this.#formatTime(chat.postTime)}
+        chatHistory.innerHTML = this.chatChats.map((chat) => {
+            const userAvatar = this.chatUsers[chat.createdBy].avatar || "tenor.png";
+            return (`<div class="song-chat-chat">
+                    <input type="hidden" class="chat-created-by" value="${chat.createdBy}">
+                    <div class="chat-created-by-name">
+                        <img width="20" src="/images/avatars/${userAvatar}">
+                        ${this.chatUsers[chat.createdBy].username}
                     </div>
-                    <div class="chat-text-text">
-                        <span>${chat.text}</span>
+                    <div class="chat-text">
+                        <div class="chat-post-time">
+                            ${this.#formatTime(chat.postTime)}
+                        </div>
+                        <div class="chat-text-text">
+                            <span>${chat.text}</span>
+                        </div>
                     </div>
-                </div>
-            </div>`
-        ).join("");
+                </div>`);
+        }).join("");
 
         // scroll the chat history to the bottom
         chatHistory.scrollTo({
@@ -100,7 +104,8 @@ class Song extends HTMLElement {
 
         const pushChatLocally = () => {
             this.chatUsers[userId] = {
-                "username": username
+                "username": username,
+                // TODO: get access to the logged-in user's avatar
             };
             this.chatChats.push(
                 {

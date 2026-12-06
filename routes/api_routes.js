@@ -161,4 +161,31 @@ router.post("/post/chat", async (req, res) => {
 });
 
 
+router.post("/update/profile", async (req, res) => {
+
+    const { userId, ...rest } = req.body;
+
+    if (userId !== req.session.userid) {
+        return res.status(404).json({"error": "unauthorized user"});
+    }
+
+    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
+    const updateResult = await dbInstance.collection("users").updateOne(
+        {
+            "_id": toId(userId)
+        },
+        {
+            "$set": rest
+        }
+    );
+
+    return res.status(200).json({
+        "message": "success",
+        "update": rest,
+        "userId": userId,
+        "updateResult": updateResult
+    });
+});
+
+
 export default router;

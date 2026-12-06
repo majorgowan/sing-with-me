@@ -13,8 +13,20 @@
 
 <div id="profile-div">
     <div id="profile-about-me">
+        <div id="profile-avatar-picker" class="popover hidden-div">
+            <div id="profile-avatar-grid">
+                <button data-avatar="tenor.png"><img src="/images/avatars/tenor.png"></button>
+                <button data-avatar="tenor2.png"><img src="/images/avatars/tenor2.png"></button>
+                <button data-avatar="bramblerose.png"><img src="/images/avatars/bramblerose.png"></button>
+                <button data-avatar="itguy.png"><img src="/images/avatars/itguy.png"></button>
+                <button data-avatar="paleontologist.png"><img src="/images/avatars/paleontologist.png"></button>
+                <button data-avatar="soprano.png"><img src="/images/avatars/soprano.png"></button>
+                <button data-avatar="banana.png"><img src="/images/avatars/banana.png"></button>
+                <button>Upload image</button>
+            </div>
+        </div>
         <form class="swm-layout-form">
-            <img src="/images/avatars/tenor.png">
+            <img id="user-avatar-img" src="/images/avatars/<%= user.avatar ? user.avatar : "tenor.png" %>">
             <input type="text" class="swm-input" value="<%= user.username %>" readonly>
 
             <label class="swm-label">Member since:</label>

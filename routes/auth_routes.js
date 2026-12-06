@@ -99,7 +99,8 @@ router.post("/register", async (req, res) => {
         const result = await dbInstance.collection('users').insertOne({
             "username": username,
             "password": hashedPassword,
-            "joined": new Date()
+            "joined": new Date(),
+            "avatar": "tenor.png"
         });
         console.log(result);
 

@@ -645,11 +645,17 @@ song-track, new-track {
     scrollbar-width: thin;
     scrollbar-color: rgba(128, 128, 128, 0.6) transparent;
 }
-.chat-created-by-name {
+.chat-history .chat-created-by-name {
     border-radius: 15px;
     padding: 5px;
     font-weight: bold;
     font-size: large;
+    justify-content: left;
+}
+.chat-created-by-name img {
+    border-radius: 40%;
+    background-color: inherit;
+    margin-right: 5px;
 }
 .chat-history .chat-text {
     position: relative;
@@ -699,8 +705,9 @@ song-track, new-track {
 }
 
 #profile-div {
+    position: relative;
     margin-left: 15px;
-    max-width: min(500px, 85%);
+    max-width: min(700px, 85%);
 }
 .swm-layout-form {
     display: grid;
@@ -727,6 +734,28 @@ song-track, new-track {
 }
 #profile-songs-list {
     line-height: 2
+}
+#profile-avatar-picker {
+    position: absolute;
+    top: 40px;
+    left: 50px;
+    width: fit-content;
+    background-color: inherit;
+}
+#profile-avatar-grid {
+    display: grid;
+    grid-template-columns: max-content max-content;
+}
+#profile-avatar-grid img {
+    border-radius: 40%;
+    margin: 3px;
+}
+#profile-avatar-grid button {
+    background: #b3d4ff;
+}
+#profile-avatar-grid button:hover {
+    filter: brightness(1.1); /* < 1 = darker, > 1 = lighter */
+    cursor: pointer;
 }
 .bold-list-item {
     font-weight: bold;
