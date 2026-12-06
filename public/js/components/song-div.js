@@ -45,10 +45,6 @@ class Song extends HTMLElement {
         return this.querySelectorAll("song-track, new-track");
     }
 
-    get chats() {
-        return this.querySelectorAll(".song-chat-chat");
-    }
-
     get widestTrackWidth() {
         // get the full width of the widest track
         return Array.from(this.tracks).reduce((maxWidth, track) => {
@@ -95,21 +91,20 @@ class Song extends HTMLElement {
     }
 
     async postChat(text, postTime) {
-        // TODO: push chat to server on submit button
-        //       and then renderChats instead of creating new element in place
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-        const userId = document.querySelector('meta[name="userid"]').content;
+        const userid = document.querySelector('meta[name="userid"]').content;
         const username = document.querySelector('meta[name="username"]').content;
+        const useravatar = document.querySelector('meta[name="useravatar"]').content;
         const songId = this.getAttribute("song-id") || "";
 
         const pushChatLocally = () => {
-            this.chatUsers[userId] = {
+            this.chatUsers[userid] = {
                 "username": username,
-                // TODO: get access to the logged-in user's avatar
+                "avatar": useravatar
             };
             this.chatChats.push(
                 {
-                    "createdBy": userId,
+                    "createdBy": userid,
                     "text": text,
                     "postTime": postTime
                 }
@@ -127,7 +122,7 @@ class Song extends HTMLElement {
                 },
                 "body": JSON.stringify({
                     "songId": songId,
-                    "userId": userId,
+                    "userid": userid,
                     "text": text,
                     "postTime": postTime
                 }),
@@ -157,6 +152,9 @@ class Song extends HTMLElement {
     }
 
     attachListeners() {
+        const username = document.querySelector('meta[name="username"]').content;
+        const userid = document.querySelector('meta[name="userid"]').content;
+
         this.addEventListener("click", async (e) => {
             if (e.target.closest(".play-all-button")) {
                 e.preventDefault();
@@ -192,18 +190,16 @@ class Song extends HTMLElement {
             } else if (e.target.closest(".add-new-track-button")) {
                 e.preventDefault();
                 console.log(e.target.dataset.username);
-                const userName = e.target.dataset.username;
-                const userId = e.target.dataset.userid;
                 const addNewTrackDiv = this.querySelector(".add-new-track-div");
                 const timeStamp = `${Date.now()}`;
                 // create new track (NewTrack object) and add it to the DOM
                 const el = document.createElement("new-track");
                 el.setAttribute("trackId", timeStamp);
-                el.setAttribute("filename", `${userId}-${timeStamp}.webm`);
+                el.setAttribute("filename", `${userid}-${timeStamp}.webm`);
                 el.setAttribute("title", "New track");
                 el.setAttribute("description", "");
-                el.setAttribute("created-by", userId);
-                el.setAttribute("created-by-name", userName);
+                el.setAttribute("created-by", userid);
+                el.setAttribute("created-by-name", username);
                 el.setAttribute("saved", "false");
                 // add this track to the DOM
                 addNewTrackDiv.prepend(el); // your track container
@@ -213,19 +209,17 @@ class Song extends HTMLElement {
 
                 const chordsBlobUrl = await midifyChords(null, "guitar_acoustic");
 
-                const userName = e.target.dataset.username;
-                const userId = e.target.dataset.userid;
                 const addNewTrackDiv = this.querySelector(".add-new-track-div");
                 const timeStamp = `${Date.now()}`;
                 // create new song track (SongTrack object) and add it to the DOM
                 const el = document.createElement("song-track");
                 el.setAttribute("trackId", timeStamp);
-                el.setAttribute("filename", `${userId}-chords-${timeStamp}.webm`);
+                el.setAttribute("filename", `${userid}-chords-${timeStamp}.webm`);
                 el.setAttribute("blobUrl", chordsBlobUrl);
                 el.setAttribute("title", "New chords track");
                 el.setAttribute("description", "");
-                el.setAttribute("created-by", userId);
-                el.setAttribute("created-by-name", userName);
+                el.setAttribute("created-by", userid);
+                el.setAttribute("created-by-name", username);
                 el.setAttribute("saved", "false");
                 // add this track to the DOM
                 addNewTrackDiv.prepend(el); // your track container
@@ -251,8 +245,7 @@ class Song extends HTMLElement {
                 songInfo.modified = new Date();
 
                 if (!songInfo.title) {
-                    const userName = document.querySelector(".add-new-track-button").dataset.username;
-                    songInfo.title = `a new song by ${userName}`;
+                    songInfo.title = `a new song by ${username}`;
                     // update the input accordingly
                     const songTitleInput = this.querySelector(".song-title-input");
                     songTitleInput.value = songInfo.title;
@@ -263,7 +256,7 @@ class Song extends HTMLElement {
 
                 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 
-                const postResult = await fetch("/savesong", {
+                const postResult = await fetch("/api/save/song", {
                     "method": "POST",
                     "credentials": "same-origin",
                     "headers": {
@@ -349,15 +342,6 @@ class Song extends HTMLElement {
                 return (!onlySaved || trackData.saved === "true")
             });
 
-        // get chats
-        const songChats = Array.from(this.chats)
-            .map(chat => (
-                {
-                    "createdBy": chat.querySelector(".chat-created-by").value,
-                    "text": chat.querySelector(".chat-text").textContent
-                }
-            ));
-
         return {
             "songId": this.getAttribute("song-id"),
             "title": this.querySelector(".song-title-input").value,
@@ -367,7 +351,7 @@ class Song extends HTMLElement {
             "forkedFrom": "",
             "impressions": 0,
             "tracks": songTrackInfo,
-            "chats": songChats
+            "chats": this.chatChats
         };
     }
 

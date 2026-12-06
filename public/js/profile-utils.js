@@ -6,7 +6,7 @@ if (updateAboutButton) {
     updateAboutButton.addEventListener("click", async (e) => {
         e.preventDefault();
         const about = profileAboutTextarea.value;
-        const userId = document.querySelector('meta[name="userid"]').content;
+        const userid = document.querySelector('meta[name="userid"]').content;
         const csrfToken = document.querySelector("meta[name=csrf-token]").getAttribute("content");
 
         const result = await fetch("/api/update/profile",
@@ -18,7 +18,7 @@ if (updateAboutButton) {
                 },
                 "body": JSON.stringify({
                     "about": about,
-                    "userId": userId
+                    "userid": userid
                 })
             }
         );
@@ -51,7 +51,7 @@ if (updateAboutButton) {
 
             // TODO: compose POST request as above to update the "avatar" attribute
             const csrfToken = document.querySelector("meta[name=csrf-token]").getAttribute("content");
-            const userId = updateAboutButton.dataset.userId;
+            const userid = document.querySelector("meta[name=userid]").getAttribute("content");
             const avatar = btn.dataset.avatar;
 
             const result = await fetch("/api/update/profile",
@@ -63,7 +63,7 @@ if (updateAboutButton) {
                     },
                     "body": JSON.stringify({
                         "avatar": avatar,
-                        "userId": userId
+                        "userid": userid
                     })
                 }
             );

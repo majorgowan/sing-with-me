@@ -53,9 +53,8 @@ class SongTrack extends HTMLElement {
         const createdBy = this.getAttribute("created-by");
         const createdByName = this.getAttribute("created-by-name");
         // get the username of the logged in user (certain features only if track owned by that user)
-        const userName = document.querySelector('meta[name="username"]').content;
-        const userId = document.querySelector('meta[name="userid"]').content;
-        const isOwner = userId === createdBy;
+        const userid = document.querySelector('meta[name="userid"]').content;
+        const isOwner = userid === createdBy;
         const volume = this.getAttribute("volume") || 1;
 
         this.innerHTML = `

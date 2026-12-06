@@ -78,7 +78,7 @@ songListTable.addEventListener("click", async (e) => {
 
         const csrfToken = document.querySelector("meta[name=csrf-token]").getAttribute("content");
 
-        const res = await fetch(`/deletesong?${params}`,
+        const res = await fetch(`/api/delete/song?${params}`,
             {
                 "method": "DELETE",
                 "headers": {

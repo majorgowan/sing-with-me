@@ -2,6 +2,8 @@ import express from "express";
 import { analyze } from "../utils/cerebras.js";
 import { parseFromLLM } from "json-llm-repair";
 import { connectToDatabase, toId } from "../utils/db.js";
+import s3Client from "../utils/s3.js";
+import {DeleteObjectCommand} from "@aws-sdk/client-s3";
 
 const router = express.Router();
 
@@ -81,6 +83,126 @@ router.get("/update/songlist", async (req, res) => {
 });
 
 
+router.post("/save/song", async (req, res) => {
+    if (!req.session.username) {
+        return res.json({"result": "you're not logged in even!!"});
+    }
+
+    const { songInfo } = req.body;
+    console.log(songInfo);
+
+    // convert creator id to mongo Object
+    songInfo.createdBy = toId(songInfo.createdBy);
+    // also track creators ...
+    for (const track of songInfo.tracks) {
+        track.createdBy = toId(track.createdBy);
+    }
+    // TODO: chats are going to be posted via the API in future
+    // also chat creators ...
+    if (songInfo.chats) {
+        for (const chat of songInfo.chats) {
+            chat.createdBy = toId(chat.createdBy);
+        }
+    }
+
+    // if songInfo contains songId already, remove chats since they are already on server
+    if (songInfo.songId) delete songInfo.chats;
+
+    console.log(songInfo.songId);
+    const songId = songInfo.songId || crypto.randomUUID(); // Generate a 64-char token
+    console.log(songId);
+    songInfo.songId = songId;
+
+    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
+    const saveResult = await dbInstance.collection("songs").updateOne(
+        {
+            "songId": songId
+        },
+        {
+            "$set": {
+                ...songInfo
+            }
+        },
+        {
+            "upsert": true
+        }
+    );
+    console.log(saveResult);
+
+    return res.json({
+        "result": saveResult,
+        "songId": songId
+    });
+});
+
+
+router.delete("/delete/song", async (req, res) => {
+    // TODO: implement this!!
+    if (!req.session.username) {
+        return res.json({"result": "you're not logged in even!!"});
+    }
+
+    const { songId } = req.query;
+
+    // get list of tracks to delete on S3
+    // check that tracks do not belong to any other song
+    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
+    const song = await dbInstance.collection("songs").findOne({"songId": songId});
+    console.log(song);
+
+    const tracksAll = song.tracks.map(track => track.filename);
+    console.log(tracksAll);
+
+    // filter tracks by not belonging to any other song
+    const conflicts = await dbInstance.collection("songs").find(
+        {
+            "songId": {
+                "$ne": songId
+            },
+            "tracks.filename": {
+                "$in": tracksAll
+            }
+        },
+        {
+            "projection": {
+                "_id": 0,
+                "songId": 1,
+                "title": 1,
+                "tracks.filename": 1,
+            }
+        }
+    ).toArray();
+
+    console.log(conflicts);
+    const tracksToDelete = tracksAll.filter(track => !(track in conflicts));
+    console.log(tracksToDelete);
+
+    // delete tracks from S3
+    await Promise.all(tracksToDelete.map(filename =>
+        s3Client.send(new DeleteObjectCommand({
+            Bucket: process.env.S3_BUCKET_NAME,
+            Key: `recordings/${filename}`,
+        }))
+    ));
+
+    // delete song from mongo
+    const deleteResult = await dbInstance.collection("songs").deleteOne(
+        {
+            "songId": songId
+        }
+    );
+    console.log(deleteResult);
+
+    // if delete successful, return json success
+    return res.status(200).json({
+        "result": "success",
+        "deletedTracks": tracksToDelete,
+        "deletedSongId": songId
+    });
+
+});
+
+
 router.get("/update/chat", async (req, res) => {
     const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
 
@@ -136,7 +258,7 @@ router.get("/update/chat", async (req, res) => {
 
 
 router.post("/post/chat", async (req, res) => {
-    const { songId, userId, text, postTime } = req.body;
+    const { songId, userid, text, postTime } = req.body;
 
     const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
 
@@ -147,7 +269,7 @@ router.post("/post/chat", async (req, res) => {
         {
             "$addToSet": {
                 "chats": {
-                    "createdBy": toId(userId),
+                    "createdBy": toId(userid),
                     "text": text,
                     "postTime": postTime
                 }
@@ -163,16 +285,16 @@ router.post("/post/chat", async (req, res) => {
 
 router.post("/update/profile", async (req, res) => {
 
-    const { userId, ...rest } = req.body;
+    const { userid, ...rest } = req.body;
 
-    if (userId !== req.session.userid) {
+    if (userid !== req.session.userid) {
         return res.status(404).json({"error": "unauthorized user"});
     }
 
     const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
     const updateResult = await dbInstance.collection("users").updateOne(
         {
-            "_id": toId(userId)
+            "_id": toId(userid)
         },
         {
             "$set": rest
@@ -182,7 +304,7 @@ router.post("/update/profile", async (req, res) => {
     return res.status(200).json({
         "message": "success",
         "update": rest,
-        "userId": userId,
+        "userid": userid,
         "updateResult": updateResult
     });
 });

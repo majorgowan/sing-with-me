@@ -41,8 +41,6 @@
                     <textarea class="chat-textarea swm-textarea"
                               placeholder="type message" rows="6"></textarea>
                     <button class="chat-submit-button swm-button"
-                            data-username="<%= username %>"
-                            data-userid="<%= userid %>"
                             disabled>submit</button>
                 </div>
             </div>
@@ -121,13 +119,11 @@
             </div>
             <div class="song-head-row">
                 <div>
-                    <button class="swm-button add-new-track-button" type="button"
-                            data-username="<%= username %>"
-                            data-userid="<%= userid %>">Add new track
+                    <button class="swm-button add-new-track-button" type="button">
+                        Add new track
                     </button>
-                    <button class="swm-button add-chords-track-button" type="button"
-                            data-username="<%= username %>"
-                            data-userid="<%= userid %>">Add chords track
+                    <button class="swm-button add-chords-track-button" type="button">
+                        Add chords track
                     </button>
                     <button class="swm-button save-song-button" type="button">Save Song</button>
                     <button class="swm-button download-song-button" type="button">Download Song</button>

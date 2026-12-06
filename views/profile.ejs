@@ -32,20 +32,19 @@
             <label class="swm-label">Member since:</label>
             <%= user.joined %>
 
-            <label class="swm-label">About <%= user.userId === userid ? 'me' : user.username %>:</label>
+            <label class="swm-label">About <%= user.userid === userid ? 'me' : user.username %>:</label>
             <textarea id="profile-about-textarea"
                       class="swm-textarea" rows=6
-                      <%= user.userId === userid ? '' : 'readonly' %> ><%= user.about %></textarea>
-            <% if (user.userId === userid) { %>
+                      <%= user.userid === userid ? '' : 'readonly' %> ><%= user.about %></textarea>
+            <% if (user.userid === userid) { %>
                 <span class="full-width">
                     <button id="update-about-button"
-                            data-user-id="<%= userid %>"
                             class="swm-button"
                             disabled>update</button>
                 </span>
             <% } %>
 
-            <% if (user.userId !== userid) { %>
+            <% if (user.userid !== userid) { %>
                 <label class="swm-label">Send <%= user.username %><BR> a message:</label>
                 <textarea id="send-message-textarea" class="swm-textarea" rows=6
                           placeholder="message to <%= user.username %>"></textarea>

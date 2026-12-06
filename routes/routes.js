@@ -25,7 +25,9 @@ router.get("/songlist", async (req, res) => {
     return res.render("songlist", {
         "csrfToken": req.csrfToken(),
         "userid": req.session.userid,
-        "username": req.session.username
+        "user": {
+            "username": req.session.username
+        }
     });
 });
 
@@ -42,6 +44,18 @@ router.get("/song", async (req, res) => {
 
     // dbInstance for retrieving song info bzw. user info
     const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
+
+    // fetch logged-in user info
+    const user = await dbInstance.collection("users").findOne(
+        {
+            "_id": toId(req.session.userid)
+        },
+        {
+            "projection": {
+                "password": 0
+            }
+        }
+    );
 
     if (!songId) {
         song = {
@@ -112,131 +126,11 @@ router.get("/song", async (req, res) => {
 
     return res.render("song", {
         "csrfToken": req.csrfToken(),
-        "username": req.session.username,
+        "user": user,
         "userid": req.session.userid,
         "song": song,
         "songUsers": songUsers
     });
-});
-
-
-router.post("/savesong", async (req, res) => {
-    if (!req.session.username) {
-        return res.json({"result": "you're not logged in even!!"});
-    }
-
-    const { songInfo } = req.body;
-    console.log(songInfo);
-
-    // convert creator id to mongo Object
-    songInfo.createdBy = toId(songInfo.createdBy);
-    // also track creators ...
-    for (const track of songInfo.tracks) {
-        track.createdBy = toId(track.createdBy);
-    }
-    // TODO: chats are going to be posted via the API in future
-    // also chat creators ...
-    if (songInfo.chats) {
-        for (const chat of songInfo.chats) {
-            chat.createdBy = toId(chat.createdBy);
-        }
-    }
-
-    // if songInfo contains songId already, remove chats since they are already on server
-    if (songInfo.songId) delete songInfo.chats;
-
-    console.log(songInfo.songId);
-    const songId = songInfo.songId || crypto.randomUUID(); // Generate a 64-char token
-    console.log(songId);
-    songInfo.songId = songId;
-
-    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
-    const saveResult = await dbInstance.collection("songs").updateOne(
-        {
-            "songId": songId
-        },
-        {
-            "$set": {
-                ...songInfo
-            }
-        },
-        {
-            "upsert": true
-        }
-    );
-    console.log(saveResult);
-
-    return res.json({
-        "result": saveResult,
-        "songId": songId
-    });
-});
-
-
-router.delete("/deletesong", async (req, res) => {
-    // TODO: implement this!!
-    if (!req.session.username) {
-        return res.json({"result": "you're not logged in even!!"});
-    }
-
-    const { songId } = req.query;
-
-    // get list of tracks to delete on S3
-    // check that tracks do not belong to any other song
-    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
-    const song = await dbInstance.collection("songs").findOne({"songId": songId});
-    console.log(song);
-
-    const tracksAll = song.tracks.map(track => track.filename);
-    console.log(tracksAll);
-
-    // filter tracks by not belonging to any other song
-    const conflicts = await dbInstance.collection("songs").find(
-        {
-            "songId": {
-                "$ne": songId
-            },
-            "tracks.filename": {
-                "$in": tracksAll
-            }
-        },
-        {
-            "projection": {
-                "_id": 0,
-                "songId": 1,
-                "title": 1,
-                "tracks.filename": 1,
-            }
-        }
-    ).toArray();
-
-    console.log(conflicts);
-    const tracksToDelete = tracksAll.filter(track => !(track in conflicts));
-    console.log(tracksToDelete);
-
-    // delete tracks from S3
-    await Promise.all(tracksToDelete.map(filename =>
-        s3Client.send(new DeleteObjectCommand({
-            Bucket: process.env.S3_BUCKET_NAME,
-            Key: `recordings/${filename}`,
-        }))
-    ));
-
-    // delete song from mongo
-    const deleteResult = await dbInstance.collection("songs").deleteOne(
-        {
-            "songId": songId
-        }
-    );
-    console.log(deleteResult);
-
-    // if delete successful, return json success
-    return res.status(200).send({
-        "result": "success",
-        "deletedTracks": tracksToDelete,
-        "deletedSongId": songId
-    });
-
 });
 
 
@@ -245,14 +139,14 @@ router.get("/profile", async (req, res) => {
     if (!req.session.username) {
         return res.redirect("/");
     }
-    const { userId } = req.query;
-    console.log("requested user id", userId);
+    const { userid } = req.query;
+    console.log("requested user id", userid);
 
     const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
 
     const user = await dbInstance.collection("users").findOne(
         {
-            "_id": toId(userId)
+            "_id": toId(userid)
         },
         {
             "projection": {
@@ -262,16 +156,16 @@ router.get("/profile", async (req, res) => {
     );
 
     user.joined = user.joined.toISOString().slice(0, 10);
-    user.userId = user._id.toString();
+    user.userid = user._id.toString();
 
     const mySongs = await dbInstance.collection("songs").find(
         {
             "$or": [
                 {
-                    "createdBy": toId(userId)
+                    "createdBy": toId(userid)
                 },
                 {
-                    "tracks.createdBy": toId(userId)
+                    "tracks.createdBy": toId(userid)
                 }
             ]
         },
