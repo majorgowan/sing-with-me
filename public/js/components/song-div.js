@@ -25,12 +25,15 @@ class Song extends HTMLElement {
             "url": `/api/update/chat?songId=${songId}`,
             "interval": 30000,
             "onNew": (data) => {
+                const chatButtonChatCount = this.querySelector(".chat-button-chat-count");
                 if (songId && data.chats && data.chats.length > 0) {
                     this.chatChats = data.chats;
                     this.chatUsers = data.chatUsers;
+                    // update chat button counter
+                    chatButtonChatCount.textContent = this.chatChats.length;
                 }
-                console.log(new Date());
-                console.log(data);
+                // console.log(new Date());
+                // console.log(data);
             }
         });
         this._poller.start();
