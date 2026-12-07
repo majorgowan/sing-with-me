@@ -91,7 +91,7 @@ class SongTrack extends HTMLElement {
                 </div>
                 <div class="track-detail">
                     <button class="move-grab-button">&parallel;</button>
-                    <input type="range" min="0" max="1" step="0.1" value="${volume}" class="volume-slider">
+                    <input type="range" min="0" max="1" step="0.1" value="${volume}" class="swm-slider track-volume-slider">
                     <div class="track-detail-head-div">
                         <div>
                             <div>
@@ -203,7 +203,7 @@ class SongTrack extends HTMLElement {
     }
 
     get volumeFactor() {
-        const volumeSlider = this.querySelector(".volume-slider");
+        const volumeSlider = this.querySelector(".track-volume-slider");
         return parseFloat(volumeSlider.value);
     }
 
@@ -720,13 +720,15 @@ class NewTrack extends SongTrack {
 
         const parentSong = this.closest("song-div");
 
-        // prepare to play other tracks
-        const playOtherTracksVolume = Number(parentSong.querySelector(".play-record-volume-slider").value / 100);
-        const bpmInput = parentSong.querySelector(".bpm-input");
-        const timeSignatureSelect = parentSong.querySelector(".time-signature-select");
-
         this.addEventListener("click", async (e) => {
+
             if (e.target.closest(".record-button")) {
+
+                // prepare to play other tracks
+                const playOtherTracksVolume = Number(parentSong.querySelector(".play-record-volume-slider").value / 100);
+                const bpmInput = parentSong.querySelector(".bpm-input");
+                const timeSignatureSelect = parentSong.querySelector(".time-signature-select");
+
                 counter = 0;
                 e.preventDefault();
                 // await this.initRecorder();
@@ -760,6 +762,10 @@ class NewTrack extends SongTrack {
                 const playOtherTracks = parentSong.querySelector(".play-record-checkbox").checked;
 
                 this._countDown = setInterval(async () => {
+                    // start metronome if selected
+                    if (playMetronome) {
+                        metronome.start();
+                    }
                     counter++;
                     countDownDiv.innerHTML = `${baseText}<BR>${(counter - 1) % beatsPerMeasure + 1}`;
                     if (counter + 1 === beatsPerMeasure) {
@@ -769,7 +775,7 @@ class NewTrack extends SongTrack {
                         if (playOtherTracks) {
                             parentSong.tracks.forEach((track) => {
                                 if (track !== this) {
-                                    track.playTrack(playOtherTracksVolume);
+                                    track.playTrack(playOtherTracksVolume * track.volumeFactor);
                                 }
                             });
                         }
@@ -777,11 +783,6 @@ class NewTrack extends SongTrack {
                     } else if (counter === beatsPerMeasure) {
                         recordStopButton.disabled = false;
                         recordStopButtonDiv.classList.remove("invisible-div");
-                    } else if (counter - 1 === beatsPerMeasure) {
-                        // start metronome if selected
-                        if (playMetronome) {
-                            metronome.start();
-                        }
                     }
                     if (counter - 1 > beatsPerMeasure) {
                         countDownDiv.innerHTML = `<BR>${(counter - 1) % beatsPerMeasure + 1}`;

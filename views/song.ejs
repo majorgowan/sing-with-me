@@ -71,12 +71,17 @@
             </div>
             <div class="song-head-row">
                 <div class="song-head-subrow">
-                    <label class="bpm-input-label">
-                        Beats per minute:&nbsp;
-                        <input type="number" class="bpm-input">
+                    <label>
+                        <input type="checkbox" name="metronome" class="metronome-checkbox" checked>
+                        Metronome
                     </label>
                 </div>
-                &emsp; &emsp;
+                <div class="song-head-subrow">
+                    <label class="bpm-input-label">
+                        <input type="number" class="swm-input bpm-input">
+                        bpm
+                    </label>
+                </div>
                 <div class="song-head_subrow">
                     <label class="time-signature-label">
                         <select class="time-signature-select">
@@ -84,28 +89,21 @@
                             <option value="3">3</option>
                             <option value="4">4</option>
                         </select>
-                        &nbsp;/ 4 time
+                        &nbsp;/ 4
                     </label>
                 </div>
             </div>
             <div class="song-head-row">
                 <div class="song-head-subrow">
                     <label>
-                        <input type="checkbox" name="metronome" class="metronome-checkbox" checked>
-                        Metronome
-                    </label>
-                </div>
-                <div class="song-head-subrow">
-                    <label>
                         <input type="checkbox" name="play-record" class="play-record-checkbox" checked>
-                        Play other tracks on record
+                        Play on record
                     </label>
                 </div>
-                &emsp; &emsp;
                 <div class="song-head-subrow">
                     <label class="volume-slider-wrapper">
-                        Volume:&ensp;
-                        <input type="range" class="play-record-volume-slider" min="0" max="100" value="30"
+                        Vol:&ensp;
+                        <input type="range" class="swm-slider play-record-volume-slider" min="0" max="100" value="30"
                                list="play-record-vol-ticks">
                         <datalist id="play-record-vol-ticks">
                             <option value="0"></option>
@@ -117,19 +115,17 @@
                     </label>
                 </div>
             </div>
-            <div class="song-head-row">
-                <div>
-                    <button class="swm-button add-new-track-button" type="button">
-                        Add new track
-                    </button>
-                    <button class="swm-button add-chords-track-button" type="button">
-                        Add chords track
-                    </button>
-                    <button class="swm-button save-song-button" type="button">Save Song</button>
-                    <button class="swm-button download-song-button" type="button">Download Song</button>
-                </div>
+            <div class="song-head-button-panel">
+                <button class="swm-button add-new-track-button" type="button">
+                    Add new track
+                </button>
+                <button class="swm-button add-chords-track-button" type="button">
+                    Add chords track
+                </button>
+                <button class="swm-button save-song-button" type="button">Save Song</button>
+                <button class="swm-button download-song-button" type="button">Download Song</button>
             </div>
-            <div class="song-head-row">
+            <div class="song-head-button-panel">
                 <button class="swm-button stop-all-button" type="button">Stop</button>
                 <button class="swm-button pause-all-button" type="button">Pause</button>
                 <button class="swm-button play-all-button" type="button">Play</button>

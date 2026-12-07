@@ -46,6 +46,31 @@ header {
     border: none;
     resize: none;
 }
+.swm-checkbox {
+    padding: 7px;
+    border-radius: 15px;
+    background-color: palegoldenrod;
+}
+.swm-slider {
+    -webkit-appearance: none;
+    width: 80px;
+    height: 6px;
+    border-radius: 12px;
+    background-color: palegoldenrod;
+}
+.swm-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 5px;
+    height: 15px;
+    background-color: saddlebrown;
+    border-radius: 3px;
+}
+.swm-slider::-moz-range-thumb {
+    width: 5px;
+    height: 15px;
+    background-color: saddlebrown;
+    border-radius: 3px;
+}
 
 .delete-confirm-div {
     display: grid;
@@ -111,7 +136,7 @@ header {
 
 .song-head {
     position: relative;
-    width: 600px;
+    width: min(380px, 85%);
     background-color: aliceblue;
     padding: 15px;
     border-radius: 15px;
@@ -151,17 +176,12 @@ header {
     display: flex;
     flex-direction: row;
     align-items: center;
+    flex: 1;
 }
 .song-head-subrow label {
     display: flex;
     flex-direction: row;
     align-items: center;
-}
-.song-head input {
-    padding: 5px 10px;
-    background-color: palegoldenrod;
-    border-radius: 15px;
-    border: none;
 }
 .song-head select {
     padding: 5px;
@@ -170,8 +190,20 @@ header {
     border: none;
 }
 
-.bpm-input {
-    width: 40px;
+.song-head-button-panel {
+    display: flex;
+    margin-top: 20px;
+    border-radius: 15px;
+    border: 1px solid saddlebrown;
+    padding: 10px;
+    justify-content: space-between;
+    gap: 20px;
+}
+.song-head-row .swm-input {
+    width: 60%;
+}
+.song-head-row .bpm-input {
+    width: 50px;
 }
 .track-detail-buttons {
     display: flex;
@@ -199,33 +231,10 @@ header {
     right: 20px;
     display: inline-block;
 }
-.volume-slider {
-    -webkit-appearance: none;
+.track-volume-slider {
     position: absolute;
-    width: 80px;
-    height: 6px;
     bottom: 40%;
     right: 20px;
-    border-radius: 12px;
-    background-color: palegoldenrod;
-}
-.volume-slider::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 5px;
-    height: 15px;
-    background-color: saddlebrown;
-    border-radius: 3px;
-}
-.volume-slider::-moz-range-thumb {
-    width: 5px;
-    height: 15px;
-    background-color: saddlebrown;
-    border-radius: 3px;
-}
-.swm-checkbox {
-    padding: 7px;
-    border-radius: 15px;
-    background-color: palegoldenrod;
 }
 .track-column-div {
     display: flex;
@@ -675,6 +684,7 @@ song-track, new-track {
     font-style: italic;
     color: darkslategrey;
     font-size: small;
+    text-wrap: nowrap;
 }
 .chat-history .chat-text-text {
     padding-top: 0.8em;
@@ -759,4 +769,10 @@ song-track, new-track {
 }
 .bold-list-item {
     font-weight: bold;
+}
+
+footer {
+    margin-left: 20px;
+    margin-top: 40px;
+    font-style: italic;
 }
