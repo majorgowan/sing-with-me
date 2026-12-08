@@ -3,6 +3,7 @@
 
 <head>
     <%- include("partials/head.ejs") %>
+    <script type="module" src="/js/authenticate-utils.js"></script>
 </head>
 
 <body>
@@ -26,7 +27,7 @@
                 </label>
             </div>
             <% if (type === "register") { %>
-                <div class="form-row">
+                <div class="form-row" id="confirm-div">
                     <label class="swm-label">
                         Confirm: &nbsp;
                         <input class="swm-input" type="password" name="confirm" placeholder="Confirm password">
@@ -35,7 +36,7 @@
             <% } %>
             <div class="form-row">
                 <div class="form-button-div">
-                    <button type="submit" class="swm-button"><%= type === 'register' ? "Register" : "Login" %></button>
+                    <button id="submit-button" type="submit" class="swm-button" disabled><%= type === 'register' ? "Register" : "Login" %></button>
                 </div>
             </div>
             <div class="form-row">
