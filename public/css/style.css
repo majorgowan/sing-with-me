@@ -132,6 +132,8 @@ header {
     position: relative;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch; /* smooth scroll on iOS */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(128, 128, 128, 0.6) transparent;
 }
 
 .song-head {
@@ -693,7 +695,7 @@ song-track, new-track {
     font-style: italic;
     color: darkslategrey;
     font-size: small;
-    text-wrap: nowrap;
+    white-space: nowrap;
 }
 .chat-history .chat-text-text {
     padding-top: 0.8em;
@@ -715,12 +717,20 @@ song-track, new-track {
 .chat-submit-button {
     margin: 40px 20px;
 }
-.close-chat-overlay {
+.close-button {
     position: absolute;
     top: 20px;
     left: 10px;
     font-size: large;
     font-weight: bold;
+}
+
+.scratch-canvas-div {
+    display: flex;
+    flex-direction: column;
+}
+.scratch-canvas-div .canvas-title {
+    font-size: large;
 }
 
 #profile-div {

@@ -9,6 +9,8 @@ import {
     aiTrack,
     encodeBlobToWebm,
     appendToFilename,
+    computeAmplitudeEnvelope,
+    drawEnvelope
 } from "../utils.js";
 
 import {
@@ -117,6 +119,7 @@ class SongTrack extends HTMLElement {
                             <button class="description-button">Description</button>
                             <button class="delete-track-button ${!isOwner ? 'hidden-menu-button' : ''}">Delete</button>
                             <button class="confirm-delete-track-button hidden-menu-button">Confirm</button>
+                            <button class="show-envelope-button">Show envelope</button>
                         </div> 
                     </div>
                     <label class="swm-checkbox mute-checkbox-label hidden-label">
@@ -349,6 +352,9 @@ class SongTrack extends HTMLElement {
 
 
     attachListeners() {
+
+        const parentSong = this.closest("song-div");
+
         let offsetX;
         // for moving the track
         let dragging = false;
@@ -376,14 +382,14 @@ class SongTrack extends HTMLElement {
         // event for setting selection start/end on tab away
         this.addEventListener("focusout", (e) => {
             if (e.target.closest(".select-time-input")) {
-                console.log("WE'VE GOT A RANGE CHANGE MEN!!!!");
+                // console.log("WE'VE GOT A RANGE CHANGE MEN!!!!");
                 const timeStartInput = this.querySelector(".select-time-start");
                 const timeEndInput = this.querySelector(".select-time-end");
 
                 if (parseFloat(timeStartInput.value) <= parseFloat(timeEndInput.value)) {
                     this.selectStartPct = Math.max(0, parseFloat(timeStartInput.value) / this.duration);
                     this.selectEndPct = Math.min(1, parseFloat(timeEndInput.value) / this.duration);
-                    console.log(this.selectStartPct, this.selectEndPct);
+                    // console.log(this.selectStartPct, this.selectEndPct);
                     this.setSelection();
                 }
             }
@@ -425,7 +431,7 @@ class SongTrack extends HTMLElement {
                 midiTrack.setAttribute("created-by", createdBy);
                 midiTrack.setAttribute("saved", "false");
                 // add the dupTrack below this track
-                console.log(midiTrack);
+                // console.log(midiTrack);
                 this.after(midiTrack);
             } else if (e.target.closest(".ai-track-button")) {
                 e.preventDefault();
@@ -472,8 +478,8 @@ class SongTrack extends HTMLElement {
                 midiTrack.setAttribute("description", cerebras.description);
                 midiTrack.setAttribute("created-by", createdBy);
                 midiTrack.setAttribute("saved", "false");
-                // add the dupTrack below this track
-                console.log(midiTrack);
+                // add the midiTrack below this track
+                // console.log(midiTrack);
                 this.after(midiTrack);
 
                 aiTrackButton.classList.remove("hidden-button");
@@ -500,7 +506,7 @@ class SongTrack extends HTMLElement {
                 dupTrack.setAttribute("created-by-name", createdByName);
                 dupTrack.setAttribute("saved", "false");
                 // add the dupTrack below this track
-                console.log(dupTrack);
+                // console.log(dupTrack);
                 this.after(dupTrack);
                 // close the dots menu
                 dotsMenuWrap.classList.remove("open-menu");
@@ -534,6 +540,24 @@ class SongTrack extends HTMLElement {
                     // not saved, so just remove it
                     this.remove();
                 }
+            } else if (e.target.closest(".show-envelope-button")) {
+
+                const audioBuffer = this.wavesurfer.getDecodedData();
+                const { envelope, frameRate } = computeAmplitudeEnvelope(audioBuffer, 200, 400);
+                // console.log(frameRate);
+                // console.log(envelope);
+                const scratchCanvasDiv = parentSong.querySelector(".scratch-canvas-div");
+                scratchCanvasDiv.querySelector(".canvas-title").textContent = `${this.getAttribute("title")} -- ENERGY ENVELOPE`;
+                const canvas = scratchCanvasDiv.querySelector("canvas");
+                // canvas.width = parseInt(this.querySelector(".waveform-track").style.width);
+                const closeButton = scratchCanvasDiv.querySelector("button");
+                scratchCanvasDiv.classList.remove("hidden-div");
+                drawEnvelope(canvas, envelope, frameRate);
+                closeButton.addEventListener("click", (e) => {
+                    scratchCanvasDiv.classList.add("hidden-div");
+                }, {"once": true});
+                dotsMenuWrap.classList.remove("open-menu");
+
             } else if (e.target.closest(".loop-button")) {
                 e.preventDefault();
                 await editTrack(this, this.selectStartPct, this.selectEndPct, "loop");
@@ -547,7 +571,7 @@ class SongTrack extends HTMLElement {
             } else if (e.target.closest(".apply-shift-button")) {
                 e.preventDefault();
                 const shift = parseFloat(this.querySelector(".shift-time").value);
-                console.log(`You want to shift by ${shift} seconds, really??`);
+                // console.log(`You want to shift by ${shift} seconds, really??`);
                 await editTrack(this, shift, null, "shift");
             }
         });
@@ -577,7 +601,7 @@ class SongTrack extends HTMLElement {
                 selecting = false;
                 if (moved) {
                     // fix the selection
-                    console.log(this.selectStartPct * this.duration, this.selectEndPct * this.duration);
+                    // console.log(this.selectStartPct * this.duration, this.selectEndPct * this.duration);
                     // show edit div:
                     this.toggleEditDiv("show");
                 } else {
@@ -677,6 +701,9 @@ class NewTrack extends SongTrack {
 
     attachListeners() {
         super.attachListeners();
+
+        const parentSong = this.closest("song-div");
+
         let counter;
         let metronome = null;
         let playMetronome = null;
@@ -717,8 +744,6 @@ class NewTrack extends SongTrack {
                 stopRecording();
             }
         };
-
-        const parentSong = this.closest("song-div");
 
         this.addEventListener("click", async (e) => {
 

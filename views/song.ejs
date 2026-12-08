@@ -32,7 +32,7 @@
     <div id="whole-song-div">
 
         <div class="chat-overlay full-overlay hidden-div">
-            <button class="close-chat-overlay swm-button">&times;</button>
+            <button class="close-chat-overlay close-button swm-button">&times;</button>
             <div class="chat-container">
                 <div class="chat-history">
                     <!-- TODO: have delete chat button for own chats -->
@@ -99,7 +99,7 @@
                 <div class="song-head-subrow">
                     <label>
                         <input type="checkbox" name="play-record" class="play-record-checkbox" checked>
-                        Play on record
+                        Play on record 🎧
                     </label>
                 </div>
                 <div class="song-head-subrow">
@@ -165,6 +165,16 @@
             <div class="timeline-timer"></div>
         </div>
 
+    </div>
+
+    <div class="scratch-canvas-div full-overlay hidden-div">
+        <div class="canvas-title"></div>
+        <div>
+            <canvas class="energy-canvas"></canvas>
+        </div>
+        <div>
+            <button class="close-button swm-button">&times;</button>
+        </div>
     </div>
 
 </song-div>

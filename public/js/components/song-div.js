@@ -66,7 +66,7 @@ class Song extends HTMLElement {
 
     renderChats() {
         const chatHistory = this.querySelector(".chat-history");
-        console.log("YOU DOG YOU!!!!", this.chatChats);
+        // console.log("YOU DOG YOU!!!!", this.chatChats);
         chatHistory.innerHTML = this.chatChats.map((chat) => {
             const userAvatar = this.chatUsers[chat.createdBy].avatar || "tenor.png";
             return (`<div class="song-chat-chat">
@@ -207,8 +207,6 @@ class Song extends HTMLElement {
                 addNewTrackDiv.prepend(el); // your track container
             } else if (e.target.closest(".add-chords-track-button")) {
                 e.preventDefault();
-                console.log(e.target.dataset.username);
-
                 const chordsBlobUrl = await midifyChords(null, "guitar_acoustic");
 
                 const addNewTrackDiv = this.querySelector(".add-new-track-div");

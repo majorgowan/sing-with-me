@@ -165,7 +165,7 @@ export const makeWaveSurfer = (songTrack, blobUrl) => {
 
     wavesurfer.on("ready", () => {
         songTrack.setDuration(wavesurfer.getDuration());
-        console.log(`Ready, duration: ${songTrack.duration}`);
+        // console.log(`Ready, duration: ${songTrack.duration}`);
         // set width of containing div proportional to duration
         const container =  songTrack.querySelector(".waveform-track");
         container.style.width = `${wavesurfer.getDuration() * MINPXPERSEC * 1.01}px`;
@@ -518,7 +518,7 @@ export const loadAudioBlob = async (fileName) => {
     // Convert response to Blob object
     const audioBlob = await audioResponse.blob();
 
-    console.log("Audio loaded from S3!");
+    // console.log("Audio loaded from S3!");
 
     return audioBlob;
 };
@@ -623,7 +623,7 @@ export const mixTracks = async (songTracks) => {
 
         // scale each track by its volume
         const gain = offlineCtx.createGain();
-        console.log(`Track ${i} volume: ${songTracks[i].volumeFactor}`);
+        // console.log(`Track ${i} volume: ${songTracks[i].volumeFactor}`);
         gain.gain.value = songTracks[i].volumeFactor;
 
         source.connect(gain);
@@ -638,6 +638,62 @@ export const mixTracks = async (songTracks) => {
 };
 
 
+export const computeAmplitudeEnvelope = (audioBuffer, windowMs = 200, smoothMs = 100) => {
+    const data = audioBuffer.getChannelData(0); // mono is fine
+    const sr = audioBuffer.sampleRate;
+    const winSize = Math.round(sr * windowMs / 1000);   // e.g. 882 @ 44.1kHz
+    const nFrames = Math.ceil(data.length / winSize);
+
+    // 1) RMS per window
+    const rms = new Float32Array(nFrames);
+    for (let f = 0; f < nFrames; f++) {
+        let sum = 0;
+        const end = Math.min((f + 1) * winSize, data.length);
+        for (let i = f * winSize; i < end; i++) {
+            sum += data[i] * data[i];
+        }
+        rms[f] = Math.sqrt(sum / (end - f * winSize));
+    }
+
+    // 2) Smooth with a boxcar (moving average)
+    const smoothSize = Math.max(1, Math.round(smoothMs / windowMs));
+    const out = new Float32Array(nFrames);
+    let running = 0;
+    for (let i = 0; i < nFrames; i++) {
+        running += rms[i];
+        if (i >= smoothSize) running -= rms[i - smoothSize];
+        out[i] = running / Math.min(i + 1, smoothSize);
+    }
+
+    return { envelope: out, frameRate: sr / winSize }; // ~50 Hz
+};
+
+
+export const drawEnvelope = (canvas, envelope) => {
+    const ctx = canvas.getContext('2d');
+    const { width, height } = canvas;
+    ctx.clearRect(0, 0, width, height);
+
+    const max = Math.max(...envelope);
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+
+    for (let i = 0; i < envelope.length; i++) {
+        const x = (i / (envelope.length - 1)) * width;
+        const y = height - (envelope[i] / max) * (height - 4);
+        ctx.lineTo(x, y);
+    }
+
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(0, 150, 255, 0.4)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0, 150, 255, 0.8)';
+    ctx.stroke();
+};
+
+
+// EDITING ROUTINES
 function clearSection(channelData, startSection, endSection, numChannels) {
     for (let ii = startSection; ii <= endSection; ii++) {
         for (let jj = 0; jj < numChannels ; jj++) {
@@ -778,7 +834,7 @@ export const editTrack = async (songTrack, start, end, operation) => {
 
 
 export const createDrumLoop = (measureLength, bpm) => {
-    console.log(measureLength, bpm);
+    // console.log(measureLength, bpm);
     const transport = Tone.getTransport();
 
     // clear existing drums
@@ -1003,7 +1059,7 @@ export const aiTrack = async (midiData, instruction, csrfToken) => {
         (n, i) => `(${n}, ${midiData.onsets[i].toFixed(1)}, ${midiData.durations[i].toFixed(1)})`
     ).join(", ");
 
-    console.log(midiString);
+    // console.log(midiString);
 
     const response = await fetch("/api/compose", {
         method: "POST",

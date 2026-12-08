@@ -1,10 +1,10 @@
-window.addEventListener("pageshow", (e) => {
-    // make sure we have the up-to-date song list
-    if (e.persisted) {
-        console.log("refreshing to get updated state");
-        location.reload();
-    }
-});
+// window.addEventListener("pageshow", (e) => {
+//     // make sure we have the up-to-date song list
+//     if (e.persisted) {
+//         console.log("refreshing to get updated state");
+//         location.reload();
+//     }
+// });
 
 
 const letsGoButton = document.getElementById("lets-go-button");
@@ -18,7 +18,7 @@ if (letsGoButton) {
             welcomeOverlay.classList.add("hidden-div");
         }, {once: true});
         document.removeEventListener("keydown", keyHandler);
-        console.log("let's friggin' go!!");
+        // console.log("let's friggin' go!!");
     };
 
     keyHandler = (e) => {
