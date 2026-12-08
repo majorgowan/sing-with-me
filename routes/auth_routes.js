@@ -100,7 +100,8 @@ router.post("/register", async (req, res) => {
             "username": username,
             "password": hashedPassword,
             "joined": new Date(),
-            "avatar": "tenor.png"
+            "avatar": "tenor.png",
+            "seenInstructions": false
         });
         console.log(result);
 

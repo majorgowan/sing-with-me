@@ -1,30 +1,35 @@
-// window.addEventListener("pageshow", (e) => {
-//     // make sure we have the up-to-date song list
-//     if (e.persisted) {
-//         console.log("refreshing to get updated state");
-//         location.reload();
-//     }
-// });
-
-
 const letsGoButton = document.getElementById("lets-go-button");
-if (letsGoButton) {
-    const welcomeOverlay = document.getElementById("welcome-overlay");
-    let keyHandler = null;
+const userSeenInstructions = document.querySelector('meta[name="userseeninstructions"]').content ?? false;
 
-    const dismissOverlay = () => {
+if (letsGoButton && !userSeenInstructions) {
+    const welcomeOverlay = document.getElementById("welcome-overlay");
+    welcomeOverlay.classList.remove("hidden-div");
+
+    const dismissOverlay = async () => {
         welcomeOverlay.classList.add("fading-div");
         welcomeOverlay.addEventListener("transitionend", () => {
             welcomeOverlay.classList.add("hidden-div");
         }, {once: true});
-        document.removeEventListener("keydown", keyHandler);
-        // console.log("let's friggin' go!!");
-    };
 
-    keyHandler = (e) => {
-        e.preventDefault();
-        if (e.code === "Space" || e.code === "Enter") {
-            dismissOverlay();
+        // tell server to set hasSeenInstructions
+        const csrfToken = document.querySelector("meta[name=csrf-token]").getAttribute("content");
+        const userid = document.querySelector("meta[name=userid]").getAttribute("content");
+        const result = await fetch("/api/update/profile",
+            {
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json",
+                    "X-CSRF-Token": csrfToken,
+                },
+                "body": JSON.stringify({
+                    "seenInstructions": true,
+                    "userid": userid
+                })
+            }
+        );
+
+        if (result.ok) {
+            console.log("Successfully updated.  You'll never see that again!!");
         }
     };
 
@@ -32,8 +37,6 @@ if (letsGoButton) {
         e.preventDefault();
         dismissOverlay();
     });
-
-    document.addEventListener("keydown", keyHandler);
 }
 
 // synchronize timeline and song body scrolls

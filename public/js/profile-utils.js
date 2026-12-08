@@ -48,8 +48,6 @@ if (updateAboutButton) {
             console.log(btn);
             profileAvatarPicker.classList.add("hidden-div");
 
-
-            // TODO: compose POST request as above to update the "avatar" attribute
             const csrfToken = document.querySelector("meta[name=csrf-token]").getAttribute("content");
             const userid = document.querySelector("meta[name=userid]").getAttribute("content");
             const avatar = btn.dataset.avatar;

@@ -1,8 +1,5 @@
 import express from "express";
-import crypto from "node:crypto";
 import { connectToDatabase, toId } from "../utils/db.js";
-import s3Client from "../utils/s3.js";
-import { DeleteObjectCommand } from "@aws-sdk/client-s3";
 
 const router = express.Router();
 
@@ -20,14 +17,21 @@ router.get("/songlist", async (req, res) => {
         return res.redirect("/");
     }
 
-    // use api_routes update-song-list route to get data
+    const user = await dbInstance.collection("users").findOne(
+        {
+            "_id": toId(req.session.userid)
+        },
+        {
+            "projection": {
+                "password": 0
+            }
+        }
+    );
 
     return res.render("songlist", {
         "csrfToken": req.csrfToken(),
         "userid": req.session.userid,
-        "user": {
-            "username": req.session.username
-        }
+        "user": user
     });
 });
 
