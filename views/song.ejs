@@ -31,21 +31,6 @@
 
     <div id="whole-song-div">
 
-        <div class="chat-overlay full-overlay hidden-div">
-            <button class="close-chat-overlay close-button swm-button">&times;</button>
-            <div class="chat-container">
-                <div class="chat-history">
-                    <!-- TODO: have delete chat button for own chats -->
-                </div>
-                <div class="chat-window">
-                    <textarea class="chat-textarea swm-textarea"
-                              placeholder="type message" rows="6"></textarea>
-                    <button class="chat-submit-button swm-button"
-                            disabled>submit</button>
-                </div>
-            </div>
-        </div>
-
         <div class="song-head">
             <button class="chat-button">
                 <svg xmlns="http://www.w3.org/2000/svg"
@@ -165,16 +150,32 @@
             <div class="timeline-timer"></div>
         </div>
 
-    </div>
 
-    <div class="scratch-canvas-div full-overlay hidden-div">
-        <div class="canvas-title"></div>
-        <div>
-            <canvas class="energy-canvas"></canvas>
+        <div class="scratch-canvas-div full-overlay hidden-div">
+            <div class="canvas-title"></div>
+            <div>
+                <canvas class="energy-canvas"></canvas>
+            </div>
+            <div>
+                <button class="close-button swm-button">&times;</button>
+            </div>
         </div>
-        <div>
-            <button class="close-button swm-button">&times;</button>
+
+        <div class="chat-overlay full-overlay hidden-div">
+            <button class="close-chat-overlay close-button swm-button">&times;</button>
+            <div class="chat-container">
+                <div class="chat-history">
+                    <!-- TODO: have delete chat button for own chats -->
+                </div>
+                <div class="chat-window">
+                        <textarea class="chat-textarea swm-textarea"
+                                  placeholder="type message" rows="6"></textarea>
+                    <button class="chat-submit-button swm-button"
+                            disabled>submit</button>
+                </div>
+            </div>
         </div>
+
     </div>
 
 </song-div>
