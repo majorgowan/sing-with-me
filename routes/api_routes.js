@@ -50,6 +50,11 @@ router.get("/update/songlist", async (req, res) => {
 
     const songList = await dbInstance.collection("songs").aggregate([
         {
+            "$sort": {
+                "modified": -1
+            }
+        },
+        {
             "$lookup": {
                 "from": "users",
                 "localField": "createdBy",

@@ -17,6 +17,9 @@ router.get("/songlist", async (req, res) => {
         return res.redirect("/");
     }
 
+    // dbInstance for retrieving song info bzw. user info
+    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
+
     const user = await dbInstance.collection("users").findOne(
         {
             "_id": toId(req.session.userid)
