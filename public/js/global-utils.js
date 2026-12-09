@@ -24,3 +24,20 @@ if (userActionPopover) {
         }
     });
 }
+
+
+// GENERAL PURPOSE FUNCTIONS
+
+export const animateScroll = (input, target, duration = 400) => {
+    const start = input.scrollLeft;
+    const dist = target - start;
+    const t0 = performance.now();
+
+    function frame(now) {
+        const t = Math.min((now - t0) / duration, 1);
+        const ease = 1 - (1 - t) ** 3; // ease-out cubic
+        input.scrollLeft = start + dist * ease;
+        if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+};

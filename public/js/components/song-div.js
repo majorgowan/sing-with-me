@@ -22,7 +22,7 @@ class Song extends HTMLElement {
         const songId = this.getAttribute("song-id") || "";
 
         this._poller = new Poller({
-            "url": `/api/update/chat?songId=${songId}`,
+            "url": `/api/get/chat?songId=${songId}`,
             "interval": 30000,
             "onNew": (data) => {
                 const chatButtonChatCount = this.querySelector(".chat-button-chat-count");

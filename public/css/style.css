@@ -729,8 +729,10 @@ song-track, new-track {
 }
 .description-div .description-title-div {
     font-size: x-large;
-    font-weight: bold;
     margin-bottom: 20px;
+}
+.description-div .description-title-span {
+    font-weight: bold;
 }
 .description-div .description-textarea {
     padding: 20px;

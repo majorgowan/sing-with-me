@@ -19,6 +19,10 @@ import {
     analyzeMelody
 } from "../worker-manager.js";
 
+import {
+    animateScroll
+} from "../global-utils.js";
+
 
 class SongTrack extends HTMLElement {
     // can omit constructor if not using Shadow DOM
@@ -51,7 +55,6 @@ class SongTrack extends HTMLElement {
         const trackId = this.getAttribute("trackId");
         const filename = this.getAttribute("filename");
         const title = this.getAttribute("title");
-        const description = this.getAttribute("description");
         const createdBy = this.getAttribute("created-by");
         const createdByName = this.getAttribute("created-by-name");
         // get the username of the logged in user (certain features only if track owned by that user)
@@ -97,7 +100,7 @@ class SongTrack extends HTMLElement {
                     <div class="track-detail-head-div">
                         <div>
                             <div>
-                                <input class="title-input" type="text" value="${title}" ${this.setReadOnly(isOwner)}>
+                                <input class="title-input" type="text" value="${title}" ${this.setReadOnly(isOwner)} title="">
                             </div>
                             <div>
                                 By: ${createdByName}
@@ -372,6 +375,18 @@ class SongTrack extends HTMLElement {
 
         const instrumentPopover = this.querySelector(".instrument-popover")
 
+        // have track names scroll over contents on mouseover
+        const titleInput = this.querySelector(".title-input");
+        titleInput.addEventListener("mouseenter", () => {
+            if (titleInput.scrollWidth > titleInput.clientWidth) {
+                animateScroll(titleInput, titleInput.scrollWidth - titleInput.clientWidth);
+            }
+        });
+        titleInput.addEventListener("mouseleave", () => {
+            const titleInput = this.querySelector(".title-input");
+            animateScroll(titleInput, 0);
+        });
+
         // suppress contextmenu on long touchscreen press on a waveform
         this.addEventListener("contextmenu", (e) => {
             if (e.target.closest(".waveform-track")) {
@@ -422,6 +437,7 @@ class SongTrack extends HTMLElement {
                 const midiTrack = document.createElement("song-track");
                 const timeStamp = `${Date.now()}`;
                 const createdBy = this.getAttribute("created-by");
+                const createdByName = this.getAttribute("created-by-name");
                 midiTrack.setAttribute("trackId", timeStamp);
                 midiTrack.setAttribute("filename", appendToFilename(this.getAttribute("filename"),`midi-${timeStamp}`));
                 // create a url for the audio blob
@@ -429,6 +445,7 @@ class SongTrack extends HTMLElement {
                 midiTrack.setAttribute("title", this.getAttribute("title") + ` (midified ${instrument})`);
                 midiTrack.setAttribute("description", `Midified version of ${this.getAttribute("title")}`);
                 midiTrack.setAttribute("created-by", createdBy);
+                midiTrack.setAttribute("created-by-name", createdByName);
                 midiTrack.setAttribute("saved", "false");
                 // add the dupTrack below this track
                 // console.log(midiTrack);
@@ -470,6 +487,7 @@ class SongTrack extends HTMLElement {
                 const midiTrack = document.createElement("song-track");
                 const timeStamp = `${Date.now()}`;
                 const createdBy = this.getAttribute("created-by");
+                const createdByName = this.getAttribute("created-by-name");
                 midiTrack.setAttribute("trackId", timeStamp);
                 midiTrack.setAttribute("filename", appendToFilename(this.getAttribute("filename"), `ai-${timeStamp}`));
                 // create a url for the audio blob
@@ -477,6 +495,7 @@ class SongTrack extends HTMLElement {
                 midiTrack.setAttribute("title", this.getAttribute("title") + " (ai accompaniment)");
                 midiTrack.setAttribute("description", cerebras.description);
                 midiTrack.setAttribute("created-by", createdBy);
+                midiTrack.setAttribute("created-by-name", createdByName);
                 midiTrack.setAttribute("saved", "false");
                 // add the midiTrack below this track
                 // console.log(midiTrack);
@@ -520,10 +539,10 @@ class SongTrack extends HTMLElement {
 
                 const descriptionDiv = parentSong.querySelector(".description-div");
 
-                const descriptionTitleDiv = parentSong.querySelector(".description-title-div");
+                const descriptionTitleSpan = parentSong.querySelector(".description-title-span");
                 const descriptionTextarea = parentSong.querySelector(".description-textarea");
 
-                descriptionTitleDiv.textContent = `${this.getAttribute("title")} -- track description`;
+                descriptionTitleSpan.textContent = `${this.getAttribute("title")}`;
                 descriptionTextarea.value = this.getAttribute("description");
                 descriptionTextarea.readOnly = true;
 

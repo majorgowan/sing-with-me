@@ -44,7 +44,7 @@ router.post("/compose", async (req, res) => {
 });
 
 
-router.get("/update/songlist", async (req, res) => {
+router.get("/get/songlist", async (req, res) => {
 
     const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
 
@@ -208,7 +208,7 @@ router.delete("/delete/song", async (req, res) => {
 });
 
 
-router.get("/update/chat", async (req, res) => {
+router.get("/get/chat", async (req, res) => {
     const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
 
     const { songId } = req.query;
@@ -284,7 +284,27 @@ router.post("/post/chat", async (req, res) => {
 
     console.log(`added chat to song ${songId}`);
 
-    res.status(200).json(updateResult);
+    return res.status(200).json(updateResult);
+});
+
+
+router.get("/get/profile", async (req, res) => {
+    const { dbInstance } = await connectToDatabase(process.env.DB_NAME);
+
+    const { userid } = req.query;
+
+    const user = await dbInstance.collection("users").findOne(
+        {
+            "_id": toId(userid)
+        },
+        {
+            "projection": {
+                "password": 0
+            }
+        }
+    );
+
+    return res.status(200).json(user);
 });
 
 

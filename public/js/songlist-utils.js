@@ -3,7 +3,7 @@ import { Poller } from "./poller.js";
 
 // poller to keep song list up to date
 const poller = new Poller({
-    "url": "/api/update/songlist",
+    "url": "/api/get/songlist",
     "interval": 30000,
     "onNew": (data) => {
         // console.log(new Date());
