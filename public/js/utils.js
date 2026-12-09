@@ -638,9 +638,7 @@ export const mixTracks = async (songTracks) => {
 };
 
 
-export const computeAmplitudeEnvelope = (audioBuffer, windowMs = 200, smoothMs = 100) => {
-    const data = audioBuffer.getChannelData(0); // mono is fine
-    const sr = audioBuffer.sampleRate;
+export const computeAmplitudeEnvelope = (data, sr, windowMs = 50, smoothMs = 100) => {
     const winSize = Math.round(sr * windowMs / 1000);   // e.g. 882 @ 44.1kHz
     const nFrames = Math.ceil(data.length / winSize);
 

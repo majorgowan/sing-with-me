@@ -516,6 +516,25 @@ class SongTrack extends HTMLElement {
                 // this.saveTrack();
                 // // close the dots menu
                 // dotsMenuWrap.classList.remove("open-menu");
+            } else if (e.target.closest(".description-button")) {
+
+                const descriptionDiv = parentSong.querySelector(".description-div");
+
+                const descriptionTitleDiv = parentSong.querySelector(".description-title-div");
+                const descriptionTextarea = parentSong.querySelector(".description-textarea");
+
+                descriptionTitleDiv.textContent = `${this.getAttribute("title")} -- track description`;
+                descriptionTextarea.value = this.getAttribute("description");
+                descriptionTextarea.readOnly = true;
+
+                const closeButton = descriptionDiv.querySelector("button");
+                descriptionDiv.classList.remove("hidden-div");
+
+                closeButton.addEventListener("click", (e) => {
+                    descriptionDiv.classList.add("hidden-div");
+                }, {"once": true});
+                dotsMenuWrap.classList.remove("open-menu");
+
             } else if (e.target.closest(".delete-track-button")) {
                 e.preventDefault();
                 const deleteTrackButton = this.querySelector(".delete-track-button");
@@ -543,9 +562,11 @@ class SongTrack extends HTMLElement {
             } else if (e.target.closest(".show-envelope-button")) {
 
                 const audioBuffer = this.wavesurfer.getDecodedData();
-                const { envelope, frameRate } = computeAmplitudeEnvelope(audioBuffer, 200, 400);
+                const channelData = audioBuffer.getChannelData(0);
+                const { envelope, frameRate } = computeAmplitudeEnvelope(channelData, audioBuffer.sampleRate, 50, 200);
                 // console.log(frameRate);
                 // console.log(envelope);
+
                 const scratchCanvasDiv = parentSong.querySelector(".scratch-canvas-div");
                 scratchCanvasDiv.querySelector(".canvas-title").textContent = `${this.getAttribute("title")} -- ENERGY ENVELOPE`;
                 const canvas = scratchCanvasDiv.querySelector("canvas");
