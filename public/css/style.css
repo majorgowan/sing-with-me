@@ -726,7 +726,7 @@ song-track, new-track {
 }
 .close-button {
     position: absolute;
-    top: 20px;
+    top: 10px;
     left: 10px;
     font-size: large;
     font-weight: bold;
@@ -737,17 +737,20 @@ song-track, new-track {
     width: fit-content;
 }
 .description-div .description-title-input {
-    font-size: x-large;
+    font-size: clamp(0.5rem, 0.4rem + 2vw, 1.3rem);
     background-color: inherit;
     border: none;
     color: inherit;
     font-weight: bold;
     text-align: center;
 }
+.description-div .description-title-input:focus {
+    width: 30ch;
+}
 .description-div .description-textarea {
     padding: 20px;
-    width: 80vw;
-    height: 80vh;
+    width: 80dvw;
+    height: 80dvh;
     line-height: 1.3;
 }
 
