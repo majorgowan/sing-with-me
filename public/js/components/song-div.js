@@ -6,6 +6,7 @@ import {
 } from "../utils.js";
 import { Poller } from "../poller.js";
 
+const userid = document.querySelector('meta[name="userid"]').content;
 
 class Song extends HTMLElement {
 
@@ -95,7 +96,6 @@ class Song extends HTMLElement {
 
     async postChat(text, postTime) {
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-        const userid = document.querySelector('meta[name="userid"]').content;
         const username = document.querySelector('meta[name="username"]').content;
         const useravatar = document.querySelector('meta[name="useravatar"]').content;
         const songId = this.getAttribute("song-id") || "";
@@ -156,7 +156,6 @@ class Song extends HTMLElement {
 
     attachListeners() {
         const username = document.querySelector('meta[name="username"]').content;
-        const userid = document.querySelector('meta[name="userid"]').content;
 
         this.addEventListener("click", async (e) => {
             if (e.target.closest(".play-all-button")) {

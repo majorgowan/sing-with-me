@@ -14,6 +14,13 @@ const poller = new Poller({
 poller.start();
 
 
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        poller.refresh();
+    }
+});
+
+
 function renderSongList(data) {
     const songListTbody = document.getElementById("song-list-tbody");
     const userid = document.querySelector("meta[name=userid]").getAttribute("content");

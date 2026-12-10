@@ -23,6 +23,7 @@ import {
     animateScroll
 } from "../global-utils.js";
 
+const userid = document.querySelector('meta[name="userid"]').content;
 
 class SongTrack extends HTMLElement {
     // can omit constructor if not using Shadow DOM
@@ -58,7 +59,6 @@ class SongTrack extends HTMLElement {
         const createdBy = this.getAttribute("created-by");
         const createdByName = this.getAttribute("created-by-name");
         // get the username of the logged in user (certain features only if track owned by that user)
-        const userid = document.querySelector('meta[name="userid"]').content;
         const isOwner = userid === createdBy;
         const volume = this.getAttribute("volume") || 1;
 
@@ -100,7 +100,7 @@ class SongTrack extends HTMLElement {
                     <div class="track-detail-head-div">
                         <div>
                             <div>
-                                <input class="title-input" type="text" value="${title}" ${this.setReadOnly(isOwner)} title="">
+                                <input class="title-input description-button" type="text" value="${title}" readonly tabindex="-1" title="">
                             </div>
                             <div>
                                 By: ${createdByName}
@@ -114,10 +114,6 @@ class SongTrack extends HTMLElement {
                         <button class="swm-button dots-button">&#x22EE;</button>
                         <div class="dots-menu">
                             <button class="duplicate-button">Duplicate</button>
-                            <!--
-                            <button class="save-track-button ${!this.modified ? 'hidden-menu-button' : ''}">Save</button>
-                            <button class="rename-track-button ${!isOwner ? 'hidden-menu-button' : ''}">Rename</button>
-                            -->
                             <!-- TODO: implement description popover, editable if owner -->
                             <button class="description-button">Description</button>
                             <button class="delete-track-button ${!isOwner ? 'hidden-menu-button' : ''}">Delete</button>
@@ -537,21 +533,42 @@ class SongTrack extends HTMLElement {
                 // dotsMenuWrap.classList.remove("open-menu");
             } else if (e.target.closest(".description-button")) {
 
+                const isOwner = this.getAttribute("created-by") === userid;
+
                 const descriptionDiv = parentSong.querySelector(".description-div");
 
-                const descriptionTitleSpan = parentSong.querySelector(".description-title-span");
+                const descriptionTitleInput = parentSong.querySelector(".description-title-input");
                 const descriptionTextarea = parentSong.querySelector(".description-textarea");
 
-                descriptionTitleSpan.textContent = `${this.getAttribute("title")}`;
+                descriptionTitleInput.value = `${this.getAttribute("title")}`;
                 descriptionTextarea.value = this.getAttribute("description");
-                descriptionTextarea.readOnly = true;
+
+                descriptionTitleInput.readOnly = !isOwner;
+                descriptionTitleInput.tabIndex = isOwner ? 0 : -1;
+
+                descriptionTextarea.readOnly = !isOwner;
+                descriptionTextarea.tabIndex = isOwner ? 0 : -1;
+
+                descriptionTitleInput.classList.toggle("non-interactive", !isOwner);
+                descriptionTextarea.classList.toggle("non-interactive", !isOwner);
 
                 const closeButton = descriptionDiv.querySelector("button");
                 descriptionDiv.classList.remove("hidden-div");
 
                 closeButton.addEventListener("click", (e) => {
                     descriptionDiv.classList.add("hidden-div");
+
+                    if (isOwner) {
+                        // assign the title and description
+                        this.setAttribute("title", descriptionTitleInput.value);
+                        this.setAttribute("description", descriptionTextarea.value);
+                        // render the title in the main view
+                        const titleInput = this.querySelector(".title-input");
+                        titleInput.value = descriptionTitleInput.value;
+                    }
+
                 }, {"once": true});
+
                 dotsMenuWrap.classList.remove("open-menu");
 
             } else if (e.target.closest(".delete-track-button")) {
@@ -684,11 +701,6 @@ class SongTrack extends HTMLElement {
             } else {
                 // not selecting, clear timeout if necessary
                 clearTimeout(touchTimer);
-            }
-        });
-        this.addEventListener("change", (e) => {
-            if (e.target.closest(".title-input")) {
-                this.setAttribute("title", e.target.value);
             }
         });
     }

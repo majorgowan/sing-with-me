@@ -46,6 +46,10 @@ header {
     border: none;
     resize: none;
 }
+.non-interactive {
+    cursor: default;
+    pointer-events: none;
+}
 .swm-checkbox {
     padding: 7px;
     border-radius: 15px;
@@ -259,9 +263,12 @@ header {
     margin: 10px 0;
 }
 .title-input {
-    background-color: aliceblue;
+    background-color: inherit;
     border: none;
     font-size: large;
+}
+.title-input:hover {
+    cursor: pointer;
 }
 .description-input:focus {
     outline: none;
@@ -725,14 +732,17 @@ song-track, new-track {
     font-weight: bold;
 }
 
-.description-div {
-}
 .description-div .description-title-div {
-    font-size: x-large;
     margin-bottom: 20px;
+    width: fit-content;
 }
-.description-div .description-title-span {
+.description-div .description-title-input {
+    font-size: x-large;
+    background-color: inherit;
+    border: none;
+    color: inherit;
     font-weight: bold;
+    text-align: center;
 }
 .description-div .description-textarea {
     padding: 20px;

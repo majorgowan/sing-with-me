@@ -53,7 +53,7 @@
             <div class="song-head-row">
                 <label class="created-by-label">
                     Created by:&nbsp
-                    <input type="text" class="swm-input created-by-input" readonly>
+                    <input type="text" class="swm-input created-by-input non-interactive" tabIndex="-1" readonly>
                 </label>
             </div>
             <div class="song-head-row">
@@ -160,11 +160,10 @@
 
         <div class="description-div full-overlay hidden-div">
             <div class="description-title-div">
-                <span class="description-title-span"></span>
-                <span>&nbsp;&mdash; track description</span>
+                <input class="description-title-input non-interactive" maxlength="50" size="50">
             </div>
             <div class="description-body-div">
-                <textarea class="description-textarea swm-textarea" placeholder="no description"></textarea>
+                <textarea class="description-textarea swm-textarea non-interactive" placeholder="no description"></textarea>
             </div>
             <button class="close-button swm-button">&times;</button>
         </div>
