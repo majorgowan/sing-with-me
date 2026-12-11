@@ -354,11 +354,9 @@ class SongTrack extends HTMLElement {
 
         const parentSong = this.closest("song-div");
 
-        let offsetX;
-        // for moving the track
-        let dragging = false;
         // for selecting a range in the track
-        let touchTimer = null;
+        let touchTimer = null;   // for reducing touchscreen sensitivity
+        let startTouchX, startTouchY;
         let selecting = false;
         // flag to distinguish click from range set
         let moved = false;
@@ -640,12 +638,15 @@ class SongTrack extends HTMLElement {
                 e.preventDefault();
                 // set moved to false until pointer moves (i.e. not just a click)
                 moved = false;
+                startTouchX = e.clientX;
+                startTouchY = e.clientY;
+
                 if (e.pointerType === "touch") {
                     // on touch screen, require a brief hold before starting select (otherwise assume just scrolling)
                     touchTimer = setTimeout(() => {
                         selecting = true;
                         // navigator.vibrate?.(10);
-                    }, 250);
+                    }, 400);
                 } else {
                     // just mouse so start selecting
                     selecting = true;
@@ -658,6 +659,8 @@ class SongTrack extends HTMLElement {
         this.addEventListener("pointerup", (e) => {
             if (e.target.closest(".waveform-track") || e.target.closest(".waveform-range-select")) {
                 e.preventDefault();
+                clearTimeout(touchTimer);
+                touchTimer = null;
                 selecting = false;
                 if (moved) {
                     // fix the selection
@@ -673,7 +676,7 @@ class SongTrack extends HTMLElement {
                     this.selectStartPct = null;
                     this.selectEndPct = null;
                     // toggle edit div:
-                    this.toggleEditDiv();
+                    this.toggleEditDiv("hide");
                 }
             }
         });
@@ -695,6 +698,15 @@ class SongTrack extends HTMLElement {
                     this.querySelector(".select-time-end").value = `${endTime.toFixed(1)}`;
                     this.toggleEditDiv("show");
                 } else {
+                    if (touchTimer) {
+                        const dx = e.clientX - startTouchX;
+                        const dy = e.clientY - startTouchY;
+                        if (Math.hypot(dx, dy) > 10) {
+                            // user is scrolling, cancel the hold
+                            clearTimeout(touchTimer);
+                            touchTimer = null;
+                        }
+                    }
                     // cancel region
                     moved = false;
                     // clear the selection and hide the edit menu

@@ -377,7 +377,7 @@ header {
     border-radius: 12px;
     -webkit-touch-callout: none;
     user-select: none;
-    touch-action: none;
+    touch-action: pan-y;
 }
 .waveform-wrapper {
     position: relative;
