@@ -128,11 +128,11 @@ class SongTrack extends HTMLElement {
                     <div class="track-buttons-div">
                         <!-- only for recording -->
                         <div class="track-record-buttons hidden-div">
-                            <button class="swm-button record-button" type="button">Record</button>
+                            <button class="swm-vcr-button record-button" title="Record"><svg width="20" height="20"><use href="#i-record"/></svg></button>
                         </div>
                         <div class="track-detail-buttons hidden-div">
-                            <button class="swm-button play-track-button" type="button">Play</button>
-                            <button class="swm-button stop-track-button" type="button">Stop</button>
+                            <button class="swm-vcr-button play-track-button" title="Play track"><svg width="20" height="20"><use href="#i-play"/></svg></button>
+                            <button class="swm-vcr-button stop-track-button" title="Stop track"><svg width="20" height="20"><use href="#i-stop"/></svg></button>
                             <button class="swm-button midify-track-button" type="button">Midify</button>
                             <div class="hidden-div instrument-popover popover">
                                 <button class="popover-item" data-instrument="piano">🎹 Piano</button>

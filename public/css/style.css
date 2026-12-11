@@ -222,7 +222,7 @@ header {
 }
 .track-detail-buttons {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
 }
 .swm-button {
     position: relative;
@@ -235,6 +235,33 @@ header {
 .swm-button:enabled:hover {
     filter: brightness(1.1); /* < 1 = darker, > 1 = lighter */
     cursor: pointer;
+}
+.swm-vcr-button {
+    margin: 2px;
+    --depth: 3px;
+    --face: palegoldenrod;
+    --edge: saddlebrown;
+    background: var(--face);
+    border: 1px solid saddlebrown;
+    border-radius: 3px;
+    padding: 0.2em 0.4em;
+    cursor: pointer;
+    box-shadow:
+            0 var(--depth) 0 var(--edge),          /* hard bottom edge */
+            inset 0 1px 0 rgba(255,255,255,0.3);   /* top highlight */
+    transition: transform 50ms ease, box-shadow 50ms ease;
+}
+.swm-vcr-button:active {
+    transform: translateY(var(--depth));
+    box-shadow:
+            0 0 0 var(--edge),                      /* edge collapses */
+            inset 0 1px 0 rgba(255,255,255,0.3);
+}
+.swm-vcr-button svg {
+    vertical-align: middle;
+}
+.record-button {
+    color: crimson;
 }
 .swm-mini-button {
     font-size: x-small;
@@ -315,6 +342,7 @@ header {
     width: fit-content;
     display: flex;
     flex-direction: row;
+    align-items: flex-start;
 }
 .input-overlay {
     z-index: 10;

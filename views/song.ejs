@@ -10,6 +10,23 @@
 
 <body>
 
+<!-- define control buttons -->
+<svg hidden>
+    <symbol id="i-play" viewBox="0 0 16 16">
+        <polygon points="4,2 14,8 4,14" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-pause" viewBox="0 0 16 16">
+        <rect x="3" y="2" width="4" height="12" fill="currentColor"/>
+        <rect x="9" y="2" width="4" height="12" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-stop" viewBox="0 0 16 16">
+        <rect x="3" y="3" width="10" height="10" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-record" viewBox="0 0 16 16">
+        <circle cx="8" cy="8" r="5" fill="currentColor"/>
+    </symbol>
+</svg>
+
 <%- include("partials/header.ejs") %>
 
 <div id="welcome-overlay" class="full-overlay hidden-div">
@@ -113,9 +130,11 @@
                 <button class="swm-button download-song-button" type="button">Download Song</button>
             </div>
             <div class="song-head-button-panel">
-                <button class="swm-button stop-all-button" type="button">Stop</button>
-                <button class="swm-button pause-all-button" type="button">Pause</button>
-                <button class="swm-button play-all-button" type="button">Play</button>
+                <div class="vcr-button-panel">
+                    <button class="swm-vcr-button stop-all-button" title="Stop all tracks"><svg width="22" height="22"><use href="#i-stop"/></svg></button>
+                    <button class="swm-vcr-button pause-all-button" title="Pause all track"><svg width="22" height="22"><use href="#i-pause"/></svg></button>
+                    <button class="swm-vcr-button play-all-button" title="Play all tracks"><svg width="22" height="22"><use href="#i-play"/></svg></button>
+                </div>
                 <button class="swm-button mute-all-button" type="button">Mute all</button>
             </div>
         </div>
