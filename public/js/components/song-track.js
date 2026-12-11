@@ -570,7 +570,10 @@ class SongTrack extends HTMLElement {
                 }, {"once": true});
 
                 dotsMenuWrap.classList.remove("open-menu");
-
+                if (this instanceof NewTrack) {
+                    descriptionTitleInput.focus();
+                    descriptionTitleInput.select();
+                }
             } else if (e.target.closest(".delete-track-button")) {
                 e.preventDefault();
                 const deleteTrackButton = this.querySelector(".delete-track-button");
