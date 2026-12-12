@@ -146,6 +146,7 @@ class Song extends HTMLElement {
         // set DOM element values based on attributes passed to <song-div>
         const songTitleInput = this.querySelector(".song-title-input");
         songTitleInput.value = this.getAttribute("song-title");
+        document.title = "Sing with me! \u2013 " + songTitleInput.value;
         const createdByInput = this.querySelector(".created-by-input");
         createdByInput.value = this.getAttribute("created-by-name");
         const bpmInput = this.querySelector(".bpm-input");
@@ -307,6 +308,8 @@ class Song extends HTMLElement {
             } else if (e.target.closest(".chat-button")) {
                 e.preventDefault();
                 const chatOverlay = this.querySelector(".chat-overlay");
+                // refresh chats
+                this._poller.refresh();
                 chatOverlay.classList.remove("hidden-div");
                 this.renderChats();
             } else if (e.target.closest(".chat-submit-button")) {
@@ -329,8 +332,10 @@ class Song extends HTMLElement {
                 const chatTextarea = this.querySelector(".chat-textarea");
                 const chatSubmitButton = this.querySelector(".chat-submit-button");
                 if (chatTextarea.value.length > 0) chatSubmitButton.disabled = false;
+            } else if (e.target.closest(".song-title-input")) {
+                const songTitleInput = this.querySelector(".song-title-input");
+                document.title = "Sing with me! \u2013 " + songTitleInput.value;
             }
-
         });
     }
 

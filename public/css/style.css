@@ -565,30 +565,16 @@ song-track, new-track {
 .popover.hidden-div {
     display: none;
 }
-
-/* grabber button for moving tracks */
-.move-grab-button {
-    cursor: default;
-    position: absolute;
-    background: none;
-    color: royalblue;
-    top: 50%;
-    right: -15px;
-    border: none;
-    transform: translate(-50%, -50%);
-    font-size: x-large;
+.popover-username {
+    font-weight: bold;
+    font-size: 16px;
 }
-.move-grab-button:focus {
-    outline: none;
-    cursor: grabbing;
-}
-
 
 /* implement three-dots menu in each track-detail */
 .dots-menu-wrap {
     position: absolute;
     top: 5px;
-    right: 8px;
+    right: 5px;
     display: inline-block;
 }
 .dots-menu {

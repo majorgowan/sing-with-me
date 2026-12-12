@@ -95,7 +95,6 @@ class SongTrack extends HTMLElement {
                     </div>
                 </div>
                 <div class="track-detail">
-                    <button class="move-grab-button">&parallel;</button>
                     <input type="range" min="0" max="1" step="0.1" value="${volume}" class="swm-slider track-volume-slider">
                     <div class="track-detail-head-div">
                         <div>
