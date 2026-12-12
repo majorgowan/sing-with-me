@@ -33,8 +33,7 @@ class SongTrack extends HTMLElement {
 
     connectedCallback() {
         this.render();
-        const blobUrl = this.getAttribute("blobUrl");
-        this.initWaveform(blobUrl);
+        this.initWaveform(this.blob);
         this.attachListeners();
         this.selectStartPct = null;
         this.selectEndPct = null;
@@ -159,22 +158,20 @@ class SongTrack extends HTMLElement {
         `
     }
 
-    async initWaveform(url) {
-        if (url) {
+    async initWaveform(blob) {
+        if (blob) {
             // e.g. if copied from another track
-            this.blobUrl = url;
-            this.recordedBlob = await fetch(url).then(r => r.blob());
+            this.recordedBlob = blob;
             // the copy is by-definition modified
             this.setModified();
         } else {
             const filename = this.getAttribute("filename");
             if (!filename) return;
             this.recordedBlob = await loadAudioBlob(filename);
-            this.blobUrl = URL.createObjectURL(this.recordedBlob);
             // loaded from disk, so initially not modified
             this.setModified(true);
         }
-        this.wavesurfer = makeWaveSurfer(this, this.blobUrl);
+        this.wavesurfer = makeWaveSurfer(this, this.recordedBlob);
     }
 
     getTrackData() {
@@ -426,7 +423,8 @@ class SongTrack extends HTMLElement {
 
                 if (!this.midiData) await this.midify();
 
-                const midiBlobUrl = await midifyTrack(this.midiData, instrument);
+                const midiBlob = await midifyTrack(this.midiData, instrument);
+
                 const midiTrack = document.createElement("song-track");
                 const timeStamp = `${Date.now()}`;
                 const createdBy = this.getAttribute("created-by");
@@ -434,7 +432,7 @@ class SongTrack extends HTMLElement {
                 midiTrack.setAttribute("trackId", timeStamp);
                 midiTrack.setAttribute("filename", appendToFilename(this.getAttribute("filename"),`midi-${timeStamp}`));
                 // create a url for the audio blob
-                midiTrack.setAttribute("blobUrl", midiBlobUrl);
+                midiTrack.blob = midiBlob;
                 midiTrack.setAttribute("title", this.getAttribute("title") + ` (midified ${instrument})`);
                 midiTrack.setAttribute("description", `Midified version of ${this.getAttribute("title")}`);
                 midiTrack.setAttribute("created-by", createdBy);
@@ -475,7 +473,7 @@ class SongTrack extends HTMLElement {
                 if (!this.midiData) await this.midify();
 
                 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-                const { cerebras, blobUrl } = await aiTrack(this.midiData, aiInstructionText, csrfToken);
+                const { cerebras, blob } = await aiTrack(this.midiData, aiInstructionText, csrfToken);
 
                 const midiTrack = document.createElement("song-track");
                 const timeStamp = `${Date.now()}`;
@@ -484,7 +482,7 @@ class SongTrack extends HTMLElement {
                 midiTrack.setAttribute("trackId", timeStamp);
                 midiTrack.setAttribute("filename", appendToFilename(this.getAttribute("filename"), `ai-${timeStamp}`));
                 // create a url for the audio blob
-                midiTrack.setAttribute("blobUrl", blobUrl);
+                midiTrack.blob = blob;
                 midiTrack.setAttribute("title", this.getAttribute("title") + " (ai accompaniment)");
                 midiTrack.setAttribute("description", cerebras.description);
                 midiTrack.setAttribute("created-by", createdBy);
@@ -511,7 +509,7 @@ class SongTrack extends HTMLElement {
                 dupTrack.setAttribute("filename", appendToFilename(this.getAttribute("filename"), `copy-${timeStamp}`));
                 // create a url for the audio blob
                 // TODO: duplicate the in-memory state (from the wavesurfer object?), not the saved file
-                dupTrack.setAttribute("blobUrl", URL.createObjectURL(this.recordedBlob));
+                dupTrack.blob = this.recordedBlob;
                 dupTrack.setAttribute("title", this.getAttribute("title") + " (copy)");
                 dupTrack.setAttribute("description", this.getAttribute("description"));
                 dupTrack.setAttribute("created-by", createdBy);

@@ -20,7 +20,7 @@ export class Poller {
             if (res.status === 304) return;
             const data = await res.json();
             this.onNew(data);
-            this.setCursor(data);
+            this.setCursor?.(data);
             this.#backoff = 1000;
         } catch {
             this.#backoff = Math.min(this.#backoff * 2, 30000);

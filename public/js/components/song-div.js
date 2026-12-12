@@ -207,7 +207,7 @@ class Song extends HTMLElement {
                 addNewTrackDiv.prepend(el); // your track container
             } else if (e.target.closest(".add-chords-track-button")) {
                 e.preventDefault();
-                const chordsBlobUrl = await midifyChords(null, "guitar_acoustic");
+                const chordsBlob = await midifyChords(null, "guitar_acoustic");
 
                 const addNewTrackDiv = this.querySelector(".add-new-track-div");
                 const timeStamp = `${Date.now()}`;
@@ -215,7 +215,7 @@ class Song extends HTMLElement {
                 const el = document.createElement("song-track");
                 el.setAttribute("trackId", timeStamp);
                 el.setAttribute("filename", `${userid}-chords-${timeStamp}.webm`);
-                el.setAttribute("blobUrl", chordsBlobUrl);
+                el.blob = chordsBlob;
                 el.setAttribute("title", "New chords track");
                 el.setAttribute("description", "");
                 el.setAttribute("created-by", userid);
@@ -283,7 +283,8 @@ class Song extends HTMLElement {
 
                 const songTracksToMix = Array.from(this.tracks).filter(songTrack => !songTrack.isMuted());
                 const mixedBuffer = await mixTracks(songTracksToMix);
-                const mixedUrl = await encodeBufferToBlob(mixedBuffer, "mp3");
+                const mixedBlob = await encodeBufferToBlob(mixedBuffer, "mp3");
+                const mixedUrl = URL.createObjectURL(mixedBlob);
 
                 // create a link in memory to hold the url
                 const a = document.createElement("a");

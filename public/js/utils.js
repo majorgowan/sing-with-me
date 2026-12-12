@@ -24,10 +24,10 @@ const SAMPLE_SOURCES = {
     violin: {
         baseUrl: "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/violin/",
         notes: {
-            55: "G3.mp3",  57: "A3.mp3", 60: "C4.mp3",  64: "E4.mp3",
-            67: "G4.mp3",  69: "A4.mp3", 72: "C5.mp3",  76: "E5.mp3",
-            79: "G5.mp3",  81: "A5.mp3", 84: "C6.mp3",  88: "E6.mp3",
-            91: "G6.mp3",  93: "A6.mp3", 96: "C7.mp3",
+            55: "G3.mp3", 57: "A3.mp3", 60: "C4.mp3", 64: "E4.mp3",
+            67: "G4.mp3", 69: "A4.mp3", 72: "C5.mp3", 76: "E5.mp3",
+            79: "G5.mp3", 81: "A5.mp3", 84: "C6.mp3", 88: "E6.mp3",
+            91: "G6.mp3", 93: "A6.mp3", 96: "C7.mp3",
         },
         release: 0.8,
     },
@@ -68,7 +68,7 @@ const SAMPLE_SOURCES = {
     guitar_acoustic: {
         baseUrl: "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/guitar-acoustic/",
         notes: {
-                          40: "E2.mp3", 43: "G2.mp3", 45: "A2.mp3",
+            40: "E2.mp3", 43: "G2.mp3", 45: "A2.mp3",
             48: "C3.mp3", 52: "E3.mp3", 55: "G3.mp3", 57: "A3.mp3",
             60: "C4.mp3", 64: "E4.mp3", 67: "G4.mp3", 69: "A4.mp3",
             72: "C5.mp3",
@@ -78,9 +78,9 @@ const SAMPLE_SOURCES = {
     guitar_nylon: {
         baseUrl: "https://raw.githubusercontent.com/nbrosowsky/tonejs-instruments/master/samples/guitar-nylon/",
         notes: {
-                           40: "E2.mp3", 42: "Fs2.mp3", 44: "Gs2.mp3", 45: "A2.mp3",
-            49: "Cs3.mp3", 52: "E3.mp3", 54: "Fs3.mp3",                57: "A3.mp3",
-            61: "Cs4.mp3", 64: "E4.mp3", 66: "Fs4.mp3",                69: "A4.mp3",
+            40: "E2.mp3", 42: "Fs2.mp3", 44: "Gs2.mp3", 45: "A2.mp3",
+            49: "Cs3.mp3", 52: "E3.mp3", 54: "Fs3.mp3", 57: "A3.mp3",
+            61: "Cs4.mp3", 64: "E4.mp3", 66: "Fs4.mp3", 69: "A4.mp3",
             73: "Cs5.mp3",
         },
         release: 0.3,
@@ -94,7 +94,7 @@ const bufferCache = {};
 async function ensureBuffers(instrument) {
     if (bufferCache[instrument]) return bufferCache[instrument];
 
-    const { baseUrl, notes } = SAMPLE_SOURCES[instrument];
+    const {baseUrl, notes} = SAMPLE_SOURCES[instrument];
     const entries = await Promise.all(
         Object.entries(notes).map(async ([midi, file]) => {
             const res = await fetch(baseUrl + file);
@@ -136,7 +136,7 @@ async function ensureBuffers(instrument) {
 const MINPXPERSEC = 8;
 
 
-export const makeWaveSurfer = (songTrack, blobUrl) => {
+export const makeWaveSurfer = (songTrack, blob) => {
 
     const wavesurfer = WaveSurfer.create({
         "container": songTrack.querySelector(".waveform-track"),
@@ -152,8 +152,9 @@ export const makeWaveSurfer = (songTrack, blobUrl) => {
         // "plugins": [
         //     TimelinePlugin.create()
         // ],
-        "url": blobUrl
     });
+
+    wavesurfer.loadBlob(blob);
 
     // wavesurfer.on("interaction", () => {
     //     wavesurfer.playPause();
@@ -167,7 +168,7 @@ export const makeWaveSurfer = (songTrack, blobUrl) => {
         songTrack.setDuration(wavesurfer.getDuration());
         // console.log(`Ready, duration: ${songTrack.duration}`);
         // set width of containing div proportional to duration
-        const container =  songTrack.querySelector(".waveform-track");
+        const container = songTrack.querySelector(".waveform-track");
         container.style.width = `${wavesurfer.getDuration() * MINPXPERSEC * 1.01}px`;
         songTrack.closest("song-div").updateTimeline();
         // reveal control buttons
@@ -274,7 +275,7 @@ export const makeRecorder = async (songTrack) => {
     mediaRecorder.onstop = () => {
         console.log("Media Recorder stopped");
 
-        const blob = new Blob(chunks, { type: mimeType || "audio/webm" });
+        const blob = new Blob(chunks, {type: mimeType || "audio/webm"});
         // keep mic open in case of rerecording
         chunks.length = 0;
 
@@ -422,7 +423,7 @@ export const deleteAudioFromS3 = async (fileName) => {
         throw new Error(`Failed to get delete URL: ${error.error}`);
     }
 
-    const { url } = await urlResponse.json();
+    const {url} = await urlResponse.json();
 
     const deleteResponse = await fetch(url, {
         method: "DELETE"
@@ -451,7 +452,7 @@ export const uploadAudioToS3 = async (audioBlob, fileName) => {
         throw new Error(`Failed to get upload URL: ${error.error}`);
     }
 
-    const { url } = await urlResponse.json();
+    const {url} = await urlResponse.json();
 
     // 2. Upload the blob directly to S3 using the presigned URL
     // Note: We use PUT method and pass the blob directly as the body
@@ -475,7 +476,7 @@ export const uploadAudioToS3 = async (audioBlob, fileName) => {
 
 export const encodeBlobToWebm = async (songTrack) => {
     const audioBuffer = songTrack.wavesurfer.getDecodedData();
-    const channelData = Array.from({ length: audioBuffer.numberOfChannels },
+    const channelData = Array.from({length: audioBuffer.numberOfChannels},
         (_, i) => audioBuffer.getChannelData(i));
 
     const bytes = await encode.webm(channelData, {
@@ -483,7 +484,7 @@ export const encodeBlobToWebm = async (songTrack) => {
         // optional: bitrate, etc.
     });
 
-    const blob = new Blob([bytes], { type: "audio/webm" });
+    const blob = new Blob([bytes], {type: "audio/webm"});
     songTrack.recordedBlob = blob;
 };
 
@@ -503,7 +504,7 @@ export const loadAudioBlob = async (fileName) => {
         throw new Error(`Failed to get playback URL: ${error.error}`);
     }
 
-    const { url } = await response.json();
+    const {url} = await response.json();
 
     // 2. Fetch the audio data from S3 and convert to Blob
     // The URL is signed, so you can fetch it directly from the client
@@ -540,7 +541,9 @@ export const encodeBufferToBlob = async (buffer, format) => {
 
         const blob = await encodeChannelDataToWavBlob(channelData, buffer.sampleRate);
 
-        return URL.createObjectURL(blob);
+        return blob;
+
+        // return URL.createObjectURL(blob);
 
     } else {
 
@@ -552,7 +555,9 @@ export const encodeBufferToBlob = async (buffer, format) => {
             type: format === "mp3" ? encode.mime.mp3 : encode.mime.webm
         });
 
-        return URL.createObjectURL(blob);
+        return blob;
+
+        // return URL.createObjectURL(blob);
     }
 };
 
@@ -567,7 +572,9 @@ function encodeChannelDataToWavBlob(channelData, sampleRate) {
     const v = new DataView(buf);
 
     // RIFF header
-    const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    const writeStr = (o, s) => {
+        for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i));
+    };
     writeStr(0, 'RIFF');
     v.setUint32(4, 36 + dataSize, true);
     writeStr(8, 'WAVE');
@@ -592,7 +599,7 @@ function encodeChannelDataToWavBlob(channelData, sampleRate) {
         }
     }
 
-    return new Blob([buf], { type: "audio/wav" });
+    return new Blob([buf], {type: "audio/wav"});
 }
 
 
@@ -663,13 +670,13 @@ export const computeAmplitudeEnvelope = (data, sr, windowMs = 50, smoothMs = 100
         out[i] = running / Math.min(i + 1, smoothSize);
     }
 
-    return { envelope: out, frameRate: sr / winSize }; // ~50 Hz
+    return {envelope: out, frameRate: sr / winSize}; // ~50 Hz
 };
 
 
 export const drawEnvelope = (canvas, envelope) => {
     const ctx = canvas.getContext('2d');
-    const { width, height } = canvas;
+    const {width, height} = canvas;
     ctx.clearRect(0, 0, width, height);
 
     const max = Math.max(...envelope);
@@ -694,7 +701,7 @@ export const drawEnvelope = (canvas, envelope) => {
 // EDITING ROUTINES
 function clearSection(channelData, startSection, endSection, numChannels) {
     for (let ii = startSection; ii <= endSection; ii++) {
-        for (let jj = 0; jj < numChannels ; jj++) {
+        for (let jj = 0; jj < numChannels; jj++) {
             channelData[jj][ii] = 0;
         }
     }
@@ -736,7 +743,7 @@ function loopSection(channelData, startSection, endSection, numChannels) {
     }
 
     for (let ii = 0; ii <= endSection - startSection; ii++) {
-        for (let jj = 0; jj < numChannels ; jj++) {
+        for (let jj = 0; jj < numChannels; jj++) {
             channelData[jj][endSection + ii] = channelData[jj][startSection + ii];
         }
     }
@@ -748,7 +755,7 @@ export const editTrack = async (songTrack, start, end, operation) => {
 
     const audioBuffer = songTrack.wavesurfer.getDecodedData();
 
-    let channelData = Array.from({ length: audioBuffer.numberOfChannels },
+    let channelData = Array.from({length: audioBuffer.numberOfChannels},
         (_, i) => audioBuffer.getChannelData(i));
 
     // console.log(channelData);
@@ -841,13 +848,13 @@ export const createDrumLoop = (measureLength, bpm) => {
     const kick = new Tone.MembraneSynth({
         pitchDecay: 0.05,
         octaves: 4,
-        envelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.1 },
+        envelope: {attack: 0.001, decay: 0.2, sustain: 0, release: 0.1},
         volume: -14,
     }).toDestination();
 
     const snare = new Tone.NoiseSynth({
-        noise: { type: "white" },
-        envelope: { attack: 0.002, decay: 0.15, sustain: 0, release: 0.1 },
+        noise: {type: "white"},
+        envelope: {attack: 0.002, decay: 0.15, sustain: 0, release: 0.1},
         volume: -12,
     }).toDestination();
 
@@ -909,44 +916,44 @@ async function chordsToBlob(chordChanges, bpm, pattern, instrument) {
     const totalDuration = 20;
 
     const chords = [
-        [[ 48, 52, 55, 60, 64], "down", 1],
-        [[ 48, 52, 55, 60, 64], "down", 2],
-        [[ 48, 52, 55, 60, 64], "up", 2.5],
-        [[ 48, 52, 55, 60, 64], "down", 3],
-        [[ 48, 52, 55, 60, 64], "up", 3.5],
-        [[ 48, 52, 55, 60, 64], "down", 4],
+        [[48, 52, 55, 60, 64], "down", 1],
+        [[48, 52, 55, 60, 64], "down", 2],
+        [[48, 52, 55, 60, 64], "up", 2.5],
+        [[48, 52, 55, 60, 64], "down", 3],
+        [[48, 52, 55, 60, 64], "up", 3.5],
+        [[48, 52, 55, 60, 64], "down", 4],
 
-        [[ 48, 52, 55, 60, 64], "down", 5],
-        [[ 48, 52, 55, 60, 64], "down", 6],
-        [[ 48, 52, 55, 60, 64], "up", 6.5],
-        [[ 48, 52, 55, 60, 64], "down", 7],
-        [[ 48, 52, 55, 60, 64], "up", 7.5],
-        [[ 48, 52, 55, 60, 64], "down", 8],
+        [[48, 52, 55, 60, 64], "down", 5],
+        [[48, 52, 55, 60, 64], "down", 6],
+        [[48, 52, 55, 60, 64], "up", 6.5],
+        [[48, 52, 55, 60, 64], "down", 7],
+        [[48, 52, 55, 60, 64], "up", 7.5],
+        [[48, 52, 55, 60, 64], "down", 8],
 
-        [[ 48, 52, 55, 60, 64], "down", 9],
-        [[ 48, 52, 55, 60, 64], "down", 10],
-        [[ 48, 52, 55, 60, 64], "up", 10.5],
-        [[ 48, 52, 55, 60, 64], "down", 11],
-        [[ 48, 52, 55, 60, 64], "up", 11.5],
-        [[ 48, 52, 55, 60, 64], "down", 12],
+        [[48, 52, 55, 60, 64], "down", 9],
+        [[48, 52, 55, 60, 64], "down", 10],
+        [[48, 52, 55, 60, 64], "up", 10.5],
+        [[48, 52, 55, 60, 64], "down", 11],
+        [[48, 52, 55, 60, 64], "up", 11.5],
+        [[48, 52, 55, 60, 64], "down", 12],
 
-        [[ 48, 52, 55, 60, 64], "down", 13],
-        [[ 48, 52, 55, 60, 64], "down", 14],
-        [[ 48, 52, 55, 60, 64], "up", 14.5],
-        [[ 48, 52, 55, 60, 64], "down", 15],
-        [[ 48, 52, 55, 60, 64], "up", 15.5],
-        [[ 48, 52, 55, 60, 64], "down", 16],
+        [[48, 52, 55, 60, 64], "down", 13],
+        [[48, 52, 55, 60, 64], "down", 14],
+        [[48, 52, 55, 60, 64], "up", 14.5],
+        [[48, 52, 55, 60, 64], "down", 15],
+        [[48, 52, 55, 60, 64], "up", 15.5],
+        [[48, 52, 55, 60, 64], "down", 16],
     ];
 
     // use Tone.js to build audio buffer out of chords, onsets, durations
-    const buffer = await Tone.Offline(({ transport }) => {
+    const buffer = await Tone.Offline(({transport}) => {
 
         const synth = (instrument === "synth")
             ? new Tone.PolySynth(Tone.Synth, {
-                oscillator: { type: "fatsawtooth" },
-                envelope: { attack: 0.01, decay: 0.2, sustain: 0.5, release: 1 },
+                oscillator: {type: "fatsawtooth"},
+                envelope: {attack: 0.01, decay: 0.2, sustain: 0.5, release: 1},
             }).toDestination()
-            : new Tone.Sampler(buffers, { release }).toDestination();
+            : new Tone.Sampler(buffers, {release}).toDestination();
 
         transport.bpm.value = bpm || 100;
 
@@ -961,8 +968,8 @@ async function chordsToBlob(chordChanges, bpm, pattern, instrument) {
     // create audioBlob from the audioBuffer
     const audioBuffer = buffer.get(); // native AudioBuffer
 
-    const url = encodeBufferToBlob(audioBuffer, "wav");
-    return url;
+    const blob = await encodeBufferToBlob(audioBuffer, "wav");
+    return blob;
 
     // const channelData = audioBuffer.getChannelData(0); // Float32Array
     //
@@ -980,9 +987,9 @@ async function chordsToBlob(chordChanges, bpm, pattern, instrument) {
 
 export const midifyChords = async (chords, instrument) => {
 
-    const url = await chordsToBlob(chords, 100, null, instrument);
+    const blob = await chordsToBlob(chords, 100, null, instrument);
 
-    return url;
+    return blob;
 
 };
 
@@ -996,38 +1003,54 @@ async function midiToBlob(midiData, instrument) {
 
     const release = SAMPLE_SOURCES[instrument]?.release ?? 1;
 
-    const totalDuration = midiData.onsets.at(-1) + 2;
+    // compute the time of the ending of the last note to end
+    const lastEnd = Math.max(
+        ...midiData.onsets.map((onset, i) => onset + midiData.durations[i])
+    );
+    const totalDuration = lastEnd + release + 1;
+
+    let buffer = null;
 
     // use Tone.js to build audio buffer out of notes, onsets, durations
-    const buffer = await Tone.Offline(({ transport }) => {
+    try {
 
-        const synth = (instrument === "synth")
-            ? new Tone.PolySynth(Tone.Synth, {
-                oscillator: { type: "fatsawtooth" },
-                envelope: { attack: 0.01, decay: 0.2, sustain: 0.5, release: 1 },
-            }).toDestination()
-            : new Tone.Sampler(buffers, null, null).set({ release }).toDestination();
+        buffer = await Tone.Offline(({transport}) => {
 
-        midiData.notes.forEach((midi, i) => {
-            transport.schedule((t) => {
-                synth.triggerAttackRelease(
-                    Tone.Frequency(midi, "midi"),
-                    midiData.durations[i],
-                    t,
-                    midiData.volumes[i]
-                );
-            }, midiData.onsets[i]);
-        });
+            const synth = (instrument === "synth")
+                ? new Tone.PolySynth(Tone.Synth, {
+                    oscillator: {type: "fatsawtooth"},
+                    envelope: {attack: 0.01, decay: 0.2, sustain: 0.5, release: 1},
+                }).toDestination()
+                : new Tone.Sampler(buffers, null, null).set({release}).toDestination();
 
-        transport.start(0);
+            midiData.notes.forEach((midi, i) => {
+                transport.schedule((t) => {
+                    synth.triggerAttackRelease(
+                        Tone.Frequency(midi, "midi"),
+                        midiData.durations[i],
+                        t,
+                        midiData.volumes[i]
+                    );
+                }, midiData.onsets[i]);
+            });
 
-    }, totalDuration);
+            transport.start(0);
+
+        }, totalDuration);
+
+    } catch (err) {
+
+        console.error("Offline render failed:", err);
+        throw err;
+
+    }
 
     // create audioBlob from the audioBuffer
     const audioBuffer = buffer.get(); // native AudioBuffer
 
-    const url = encodeBufferToBlob(audioBuffer, "wav");
-    return url;
+    const blob = await encodeBufferToBlob(audioBuffer, "wav");
+
+    return blob;
 
     // const channelData = audioBuffer.getChannelData(0); // Float32Array
     //
@@ -1045,9 +1068,9 @@ async function midiToBlob(midiData, instrument) {
 
 export const midifyTrack = async (midiData, instrument) => {
 
-    const url = await midiToBlob(midiData, instrument);
+    const blob = await midiToBlob(midiData, instrument);
 
-    return url;
+    return blob;
 
 };
 
@@ -1099,10 +1122,10 @@ export const aiTrack = async (midiData, instruction, csrfToken) => {
 
     console.log(cerebrasMidiData);
 
-    const url = await midiToBlob(cerebrasMidiData, instrument);
+    const blob = await midiToBlob(cerebrasMidiData, instrument);
 
     return {
-        "blobUrl": url,
+        "blob": blob,
         "cerebras": cerebrasResponse.cerebras
     };
 
