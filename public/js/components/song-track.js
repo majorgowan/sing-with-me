@@ -163,13 +163,13 @@ class SongTrack extends HTMLElement {
             // e.g. if copied from another track
             this.recordedBlob = blob;
             // the copy is by-definition modified
-            this.setModified();
+            this.setTrackModified();
         } else {
             const filename = this.getAttribute("filename");
             if (!filename) return;
             this.recordedBlob = await loadAudioBlob(filename);
             // loaded from disk, so initially not modified
-            this.setModified(true);
+            this.setTrackModified(false);
         }
         this.wavesurfer = makeWaveSurfer(this, this.recordedBlob);
     }
@@ -220,16 +220,14 @@ class SongTrack extends HTMLElement {
         return parseFloat(this.querySelector(".waveform-track").style.width) / this.duration;
     }
 
-    setModified(unset) {
-        if (unset) {
-            this.modified = false;
-            this.querySelector(".modified-div").classList.add("hidden-div");
-            // this.querySelector(".save-track-button").classList.add("hidden-menu-button");
-        } else {
-            this.modified = true;
-            this.querySelector(".modified-div").classList.remove("hidden-div");
-            // this.querySelector(".save-track-button").classList.remove("hidden-menu-button");
-        }
+    setMetadataModified(set=true) {
+        this.metadataModified = set;
+        this.querySelector(".modified-div").classList.toggle("hidden-div", !set);
+    }
+
+    setTrackModified(set=true) {
+        this.trackModified = set;
+        this.querySelector(".modified-div").classList.toggle("hidden-div", !set);
     }
 
     setSelection(clear) {
@@ -306,8 +304,6 @@ class SongTrack extends HTMLElement {
 
         await uploadAudioToS3(this.recordedBlob, this.getAttribute("filename"));
         this.setAttribute("saved", "true");
-        // unset modified
-        this.setModified(true);
     }
 
     async midify() {
@@ -551,6 +547,8 @@ class SongTrack extends HTMLElement {
 
                 const closeButton = descriptionDiv.querySelector("button");
                 descriptionDiv.classList.remove("hidden-div");
+                const descriptionText = this.getAttribute("description");
+                const titleText = this.getAttribute("title");
 
                 closeButton.addEventListener("click", (e) => {
                     descriptionDiv.classList.add("hidden-div");
@@ -559,6 +557,9 @@ class SongTrack extends HTMLElement {
                         // assign the title and description
                         this.setAttribute("title", descriptionTitleInput.value);
                         this.setAttribute("description", descriptionTextarea.value);
+                        if (descriptionText !== descriptionTextarea.value || titleText !== descriptionTitleInput.value) {
+                            this.setMetadataModified();
+                        }
                         // render the title in the main view
                         const titleInput = this.querySelector(".title-input");
                         titleInput.value = descriptionTitleInput.value;
@@ -870,7 +871,7 @@ class NewTrack extends SongTrack {
                                 }
                             });
                         }
-                        this.setModified();
+                        this.setTrackModified();
                     } else if (counter === beatsPerMeasure) {
                         recordStopButton.disabled = false;
                         recordStopButtonDiv.classList.remove("invisible-div");

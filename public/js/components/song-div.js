@@ -50,7 +50,7 @@ class Song extends HTMLElement {
     }
 
     get dirty() {
-        return [...this.tracks].some(track => track.modified || track.markedForDeletion);
+        return [...this.tracks].some(track => track.metadataModified || track.trackModified || track.markedForDeletion);
     }
 
     get widestTrackWidth() {
@@ -233,7 +233,7 @@ class Song extends HTMLElement {
 
                 // save any modified tracks to S3
                 for (const track of this.tracks) {
-                    if (track.modified) {
+                    if (track.trackModified) {
                         await track.saveTrack();
                     }
                     if (track.markedForDeletion) {
@@ -270,6 +270,13 @@ class Song extends HTMLElement {
                     "body": JSON.stringify(requestBody),
                 });
                 const data = await postResult.json();
+
+                if (postResult.ok) {
+                    this.tracks.forEach(track => {
+                        track.setTrackModified(false);
+                        track.setMetadataModified(false);
+                    });
+                }
 
                 console.log(data);
                 // set song id value
