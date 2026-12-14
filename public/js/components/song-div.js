@@ -322,7 +322,7 @@ class Song extends HTMLElement {
                 const chatOverlay = this.querySelector(".chat-overlay");
                 // refresh chats
                 this._poller.refresh();
-                chatOverlay.classList.remove("hidden-div");
+                chatOverlay.showModal();
                 this.renderChats();
             } else if (e.target.closest(".chat-submit-button")) {
                 const chatTextarea = this.querySelector(".chat-textarea");
@@ -335,7 +335,7 @@ class Song extends HTMLElement {
             } else if (e.target.closest(".close-chat-overlay")) {
                 e.preventDefault();
                 const chatOverlay = this.querySelector(".chat-overlay");
-                chatOverlay.classList.add("hidden-div");
+                chatOverlay.close();
             }
         });
 

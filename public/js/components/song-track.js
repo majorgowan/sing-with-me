@@ -528,7 +528,7 @@ class SongTrack extends HTMLElement {
 
                 const isOwner = this.getAttribute("created-by") === userid;
 
-                const descriptionDiv = parentSong.querySelector(".description-div");
+                const descriptionDialog = parentSong.querySelector(".description-dialog");
 
                 const descriptionTitleInput = parentSong.querySelector(".description-title-input");
                 const descriptionTextarea = parentSong.querySelector(".description-textarea");
@@ -545,13 +545,13 @@ class SongTrack extends HTMLElement {
                 descriptionTitleInput.classList.toggle("non-interactive", !isOwner);
                 descriptionTextarea.classList.toggle("non-interactive", !isOwner);
 
-                const closeButton = descriptionDiv.querySelector("button");
-                descriptionDiv.classList.remove("hidden-div");
+                const closeButton = descriptionDialog.querySelector("button");
+                descriptionDialog.showModal();
                 const descriptionText = this.getAttribute("description");
                 const titleText = this.getAttribute("title");
 
                 closeButton.addEventListener("click", (e) => {
-                    descriptionDiv.classList.add("hidden-div");
+                    descriptionDialog.close();
 
                     if (isOwner) {
                         // assign the title and description
@@ -604,15 +604,15 @@ class SongTrack extends HTMLElement {
                 // console.log(frameRate);
                 // console.log(envelope);
 
-                const scratchCanvasDiv = parentSong.querySelector(".scratch-canvas-div");
-                scratchCanvasDiv.querySelector(".canvas-title").textContent = `${this.getAttribute("title")} -- ENERGY ENVELOPE`;
-                const canvas = scratchCanvasDiv.querySelector("canvas");
+                const scratchCanvasDialog = parentSong.querySelector(".scratch-canvas-dialog");
+                scratchCanvasDialog.querySelector(".canvas-title").textContent = `${this.getAttribute("title")} -- ENERGY ENVELOPE`;
+                const canvas = scratchCanvasDialog.querySelector("canvas");
                 // canvas.width = parseInt(this.querySelector(".waveform-track").style.width);
-                const closeButton = scratchCanvasDiv.querySelector("button");
-                scratchCanvasDiv.classList.remove("hidden-div");
+                const closeButton = scratchCanvasDialog.querySelector("button");
+                scratchCanvasDialog.showModal();
                 drawEnvelope(canvas, envelope, frameRate);
                 closeButton.addEventListener("click", (e) => {
-                    scratchCanvasDiv.classList.add("hidden-div");
+                    scratchCanvasDialog.close();
                 }, {"once": true});
                 dotsMenuWrap.classList.remove("open-menu");
 

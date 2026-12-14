@@ -6,6 +6,18 @@ body {
     margin-left: 0;
     margin-right: 0;
 }
+/* do not scroll page behind modal dialogs */
+dialog:modal::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+html:has(dialog:modal) {
+    overflow: hidden;
+    scrollbar-width: none;
+}
+html:has(dialog:modal)::-webkit-scrollbar {
+    display: none;
+}
 
 header {
     margin: 10px;
@@ -430,7 +442,6 @@ song-track, new-track {
 #welcome-overlay {
     font-weight: bold;
     font-size: 5vmin;
-    padding: 10%;
     transition: opacity 0.5s ease;
 }
 #lets-go-button {
@@ -438,11 +449,17 @@ song-track, new-track {
     font-size: 10vmin;
     padding: 4vmin;
 }
-.full-overlay {
+
+dialog.full-overlay[open] {
     position: fixed;
-    inset: 0;
-    z-index: 1000;
-    background: rgba(200, 160, 160, 0.9);
+    border: none;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    background: rgba(200, 160, 160, 0.92);
     justify-content: center;
     align-items: center;
     display: flex;
@@ -746,11 +763,11 @@ song-track, new-track {
     font-weight: bold;
 }
 
-.description-div .description-title-div {
+.description-dialog .description-title-div {
     margin-bottom: 20px;
     width: fit-content;
 }
-.description-div .description-title-input {
+.description-dialog .description-title-input {
     font-size: clamp(0.5rem, 0.4rem + 2vw, 1.3rem);
     background-color: inherit;
     border: none;
@@ -758,10 +775,10 @@ song-track, new-track {
     font-weight: bold;
     text-align: center;
 }
-.description-div .description-title-input:focus {
+.description-dialog .description-title-input:focus {
     width: 30ch;
 }
-.description-div .description-textarea {
+.description-dialog .description-textarea {
     padding: 20px;
     width: 80dvw;
     height: 80dvh;

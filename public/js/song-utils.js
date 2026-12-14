@@ -1,14 +1,14 @@
-const letsGoButton = document.getElementById("lets-go-button");
-const userSeenInstructions = document.querySelector('meta[name="userseeninstructions"]').content ?? false;
+const userSeenInstructions = document.querySelector('meta[name="userseeninstructions"]')?.content === "true";
+const welcomeOverlay = document.getElementById("welcome-overlay");
 
-if (letsGoButton && !userSeenInstructions) {
-    const welcomeOverlay = document.getElementById("welcome-overlay");
-    welcomeOverlay.classList.remove("hidden-div");
+if (welcomeOverlay && !userSeenInstructions) {
+    welcomeOverlay.showModal();
+    const letsGoButton = document.getElementById("lets-go-button");
 
     const dismissOverlay = async () => {
         welcomeOverlay.classList.add("fading-div");
         welcomeOverlay.addEventListener("transitionend", () => {
-            welcomeOverlay.classList.add("hidden-div");
+            welcomeOverlay.close();
         }, {once: true});
 
         // tell server to set hasSeenInstructions

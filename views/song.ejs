@@ -29,14 +29,14 @@
 
 <%- include("partials/header.ejs") %>
 
-<div id="welcome-overlay" class="full-overlay hidden-div">
+<dialog id="welcome-overlay" class="full-overlay">
     <div>
         To get started bzw. contribute, click<BR>
         "Add new track" and "Record".<BR><BR>
         Headphones recommended!<BR><BR>
     </div>
     <button id="lets-go-button" class="swm-button">Let's Go!</button>
-</div>
+</dialog>
 
 
 <song-div song-id="<%= song.songId %>"
@@ -169,15 +169,15 @@
             <div class="timeline-timer"></div>
         </div>
 
-        <div class="scratch-canvas-div full-overlay hidden-div">
+        <dialog class="scratch-canvas-dialog full-overlay">
             <div class="canvas-title"></div>
             <div>
                 <canvas class="energy-canvas"></canvas>
             </div>
             <button class="close-button swm-button">&times;</button>
-        </div>
+        </dialog>
 
-        <div class="description-div full-overlay hidden-div">
+        <dialog class="description-dialog full-overlay">
             <div class="description-title-div">
                 <input class="description-title-input non-interactive" maxlength="45" size="40">
             </div>
@@ -185,9 +185,9 @@
                 <textarea class="description-textarea swm-textarea non-interactive" placeholder="no description"></textarea>
             </div>
             <button class="close-button swm-button">&times;</button>
-        </div>
+        </dialog>
 
-        <div class="chat-overlay full-overlay hidden-div">
+        <dialog class="chat-overlay full-overlay">
             <button class="close-chat-overlay close-button swm-button">&times;</button>
             <div class="chat-container">
                 <div class="chat-history">
@@ -200,7 +200,7 @@
                             disabled>submit</button>
                 </div>
             </div>
-        </div>
+        </dialog>
 
     </div>
 
