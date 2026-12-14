@@ -49,6 +49,10 @@ class Song extends HTMLElement {
         return this.querySelectorAll("song-track, new-track");
     }
 
+    get dirty() {
+        return [...this.tracks].some(track => track.modified || track.markedForDeletion);
+    }
+
     get widestTrackWidth() {
         // get the full width of the widest track
         return Array.from(this.tracks).reduce((maxWidth, track) => {

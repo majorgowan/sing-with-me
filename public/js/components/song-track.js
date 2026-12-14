@@ -484,7 +484,9 @@ class SongTrack extends HTMLElement {
                 // create a url for the audio blob
                 midiTrack.blob = blob;
                 midiTrack.setAttribute("title", this.getAttribute("title") + " (ai accompaniment)");
-                midiTrack.setAttribute("description", cerebras.description);
+                const trackDescription = `${cerebras.description}\n\nCHORDS:\n${JSON.stringify(cerebras.chordProgression)}`;
+                midiTrack.setAttribute("description", trackDescription);
+                midiTrack.midiData = cerebras.midiSequence;
                 midiTrack.setAttribute("created-by", createdBy);
                 midiTrack.setAttribute("created-by-name", createdByName);
                 midiTrack.setAttribute("saved", "false");

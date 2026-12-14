@@ -53,3 +53,15 @@ wholeSongDiv.addEventListener("scroll", () => {
 });
 // on window resize, sync the timeline width
 window.addEventListener("resize", syncTimelineWidth);
+
+// protect against navigating away from unsaved song:
+const songDiv = document.querySelector("song-div");
+if (songDiv) {
+    function onBeforeUnload(e) {
+        if (!songDiv.dirty) return; // let the page unload normally
+        e.preventDefault();
+        e.returnValue = ''; // required by some browsers, message is ignored
+    }
+
+    window.addEventListener("beforeunload", onBeforeUnload);
+}
