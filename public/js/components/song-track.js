@@ -739,13 +739,13 @@ class NewTrack extends SongTrack {
         // Add the extra bits a new track needs
         const trackDetail = this.querySelector(".track-detail");
         trackDetail.innerHTML += `
-            <div class="record-overlay full-overlay hidden-div">
+            <dialog class="record-overlay full-overlay">
                 <div class="count-down-div hidden-div"></div>
                 <canvas class="recording-visualizer-canvas invisible-div"></canvas>
                 <div class="record-stop-button-div invisible-div">
                     <button class="swm-button record-stop-button" type="button" disabled>Stop</button>
                 </div>
-            </div>
+            </dialog>
         `;
     }
 
@@ -792,7 +792,7 @@ class NewTrack extends SongTrack {
 
             // hide the record overlay
             const recordOverlay = this.querySelector(".record-overlay");
-            recordOverlay.classList.add("hidden-div");
+            recordOverlay.close();
 
             const recordStopButtonDiv = this.querySelector(".record-stop-button-div");
             recordStopButtonDiv.classList.add("invisible-div");
@@ -827,7 +827,7 @@ class NewTrack extends SongTrack {
 
                 // expose the record overlay
                 const recordOverlay = this.querySelector(".record-overlay");
-                recordOverlay.classList.remove("hidden-div");
+                recordOverlay.showModal();
 
                 this.addEventListener("keydown", spaceHandler);
 

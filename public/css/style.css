@@ -439,37 +439,6 @@ song-track, new-track {
     display: none;
 }
 
-#welcome-overlay {
-    font-weight: bold;
-    font-size: 5vmin;
-    transition: opacity 0.5s ease;
-}
-#lets-go-button {
-    border-radius: 20px;
-    font-size: 10vmin;
-    padding: 4vmin;
-}
-
-dialog.full-overlay[open] {
-    position: fixed;
-    border: none;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    padding: 0;
-    background: rgba(200, 160, 160, 0.92);
-    justify-content: center;
-    align-items: center;
-    display: flex;
-    flex-direction: column;
-}
-.full-overlay div {
-    display: flex;
-    justify-content: center;
-    text-align: center;
-}
 .recording-visualizer-canvas {
     width: 40%;
     height: 15vmin;
@@ -664,10 +633,40 @@ dialog.full-overlay[open] {
     border-right: solid 1px saddlebrown;
 }
 
-.chat-overlay {
+/* dialogs (overlays) styling */
+
+dialog.full-overlay[open] {
+    position: fixed;
+    border: none;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    background: rgba(200, 160, 160, 0.92);
+    justify-content: center;
+    align-items: center;
     display: flex;
     flex-direction: column;
 }
+.full-overlay div {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+}
+
+#welcome-overlay {
+    font-weight: bold;
+    font-size: 5vmin;
+    transition: opacity 0.5s ease;
+}
+#lets-go-button {
+    border-radius: 20px;
+    font-size: 10vmin;
+    padding: 4vmin;
+}
+
 .chat-container {
     position: absolute;
     bottom: 0;
@@ -793,6 +792,7 @@ dialog.full-overlay[open] {
     font-size: large;
 }
 
+/* profile page styles */
 #profile-div {
     position: relative;
     margin-left: 15px;
