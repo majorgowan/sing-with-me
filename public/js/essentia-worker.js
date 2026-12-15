@@ -15,18 +15,27 @@ self.onmessage = (e) => {
     const { type, channelData } = e.data;
 
     try {
-        const signal = essentia.arrayToVector(channelData);
+        let signal;
         let result;
 
         // depending on the task
         switch (type) {
             case "rhythm":
+                signal = essentia.arrayToVector(channelData);
                 result = essentia.RhythmExtractor2013(signal);
+                // clean up
+                signal.delete();
                 break;
+
             case "key":
+                signal = essentia.arrayToVector(channelData);
                 result = essentia.KeyExtractor(signal);
+                // clean up
+                signal.delete();
                 break;
+
             case "melody": {
+                signal = essentia.arrayToVector(channelData);
                 // note: need { } for scoping variables declared in a case block
                 console.log("in worker ... analyzing MELODY");
                 self.postMessage({"type": "progress", "value": "I'm doing it you stupid woman!!"});
@@ -98,7 +107,14 @@ self.onmessage = (e) => {
                     "durations": cleanDurations,
                     "volumes": cleanVolumes,
                 };
+                // clean up C++ arrays
+                signal.delete();
+                normalized.delete();
+                segments.onset.delete();
+                segments.duration.delete();
+                segments.MIDIpitch.delete();
                 break;
+
             }
             default:
                 throw new Error(`Unknown task ${type}`);

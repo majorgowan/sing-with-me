@@ -10,7 +10,7 @@ import {
     encodeBlobToWebm,
     appendToFilename,
     computeAmplitudeEnvelope,
-    drawEnvelope
+    drawEnvelope,
 } from "../utils.js";
 
 import {
@@ -59,6 +59,7 @@ class SongTrack extends HTMLElement {
         const createdByName = this.getAttribute("created-by-name");
         // get the username of the logged in user (certain features only if track owned by that user)
         const isOwner = userid === createdBy;
+        const hasMidi = this.hasAttribute("midiData");
         const volume = this.getAttribute("volume") || 1;
 
         this.innerHTML = `
@@ -117,6 +118,7 @@ class SongTrack extends HTMLElement {
                             <button class="delete-track-button ${!isOwner ? 'hidden-menu-button' : ''}">Delete</button>
                             <button class="confirm-delete-track-button hidden-menu-button">Confirm</button>
                             <button class="show-envelope-button">Show envelope</button>
+                            <button class="midify-track-button">[Re]Midify</button>
                         </div> 
                     </div>
                     <label class="swm-checkbox mute-checkbox-label hidden-label">
@@ -131,7 +133,7 @@ class SongTrack extends HTMLElement {
                         <div class="track-detail-buttons hidden-div">
                             <button class="swm-vcr-button play-track-button" title="Play track"><svg width="20" height="20"><use href="#i-play"/></svg></button>
                             <button class="swm-vcr-button stop-track-button" title="Stop track"><svg width="20" height="20"><use href="#i-stop"/></svg></button>
-                            <button class="swm-button midify-track-button" type="button">Midify</button>
+                            <button class="swm-button midi-instrument-button ${!hasMidi ? 'hidden-button' : ''}" type="button">Midi</button>
                             <div class="hidden-div instrument-popover popover">
                                 <button class="popover-item" data-instrument="piano">🎹 Piano</button>
                                 <button class="popover-item" data-instrument="violin">🎻 Violin</button>
@@ -142,7 +144,7 @@ class SongTrack extends HTMLElement {
                                 <button class="popover-item" data-instrument="guitar_nylon">🎸 Nylon Guitar</button>
                                 <button class="popover-item" data-instrument="synth">🎹 Synth</button>
                             </div>
-                            <button class="swm-button ai-track-button" type="button">AI</button>
+                            <button class="swm-button ai-track-button ${!hasMidi ? 'hidden-button' : ''}" type="button">AI</button>
                             <div class="spinner-div ai-spinner-div hidden-div"></div>
                         </div>
                     </div>
@@ -339,6 +341,8 @@ class SongTrack extends HTMLElement {
         // save midiData!!
         this.midiData = midiData;
 
+        this.querySelector(".midi-instrument-button").classList.remove("hidden-button");
+        this.querySelector(".ai-track-button").classList.remove("hidden-button");
     }
 
 
@@ -405,7 +409,7 @@ class SongTrack extends HTMLElement {
             } else if (e.target.closest(".stop-track-button")) {
                 e.preventDefault();
                 this.stopTrack();
-            } else if (e.target.closest(".midify-track-button")) {
+            } else if (e.target.closest(".midi-instrument-button")) {
                 e.stopPropagation();
                 instrumentPopover.classList.toggle("hidden-div");
             } else if (e.target.closest(".instrument-popover")) {
@@ -416,8 +420,6 @@ class SongTrack extends HTMLElement {
 
                 const instrumentButton = e.target.closest("[data-instrument]");
                 const instrument = instrumentButton.dataset.instrument;
-
-                if (!this.midiData) await this.midify();
 
                 const midiBlob = await midifyTrack(this.midiData, instrument);
 
@@ -596,6 +598,10 @@ class SongTrack extends HTMLElement {
                     // not saved, so just remove it
                     this.remove();
                 }
+
+            } else if (e.target.closest(".midify-track-button")) {
+                this.midify();
+                dotsMenuWrap.classList.remove("open-menu");
             } else if (e.target.closest(".show-envelope-button")) {
 
                 const audioBuffer = this.wavesurfer.getDecodedData();

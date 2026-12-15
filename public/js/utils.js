@@ -764,7 +764,7 @@ export const editTrack = async (songTrack, start, end, operation) => {
         let startClip = Math.floor(start * channelData[0].length);
         let endClip = Math.floor(end * channelData[0].length);
         clearSection(channelData, startClip, endClip, audioBuffer.numberOfChannels);
-        songTrack.setModified();
+        songTrack.setTrackModified();
     } else if (operation === "loop") {
         let startClip = Math.floor(start * channelData[0].length);
         let endClip = Math.floor(end * channelData[0].length);
@@ -777,7 +777,7 @@ export const editTrack = async (songTrack, start, end, operation) => {
         songTrack.selectStartPct = startClip / channelData[0].length;
         songTrack.selectEndPct = endClip / channelData[0].length;
         console.log(songTrack.selectStartPct, songTrack.selectEndPct);
-        songTrack.setModified();
+        songTrack.setTrackModified();
         songTrack.setSelection();
     } else if (operation === "shift") {
         const shiftBy = Math.floor(start * audioBuffer.sampleRate);
