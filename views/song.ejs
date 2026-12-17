@@ -170,21 +170,21 @@
         </div>
 
         <dialog class="scratch-canvas-dialog full-overlay">
+            <button class="close-button swm-button">&times;</button>
             <div class="canvas-title"></div>
             <div>
                 <canvas class="energy-canvas"></canvas>
             </div>
-            <button class="close-button swm-button">&times;</button>
         </dialog>
 
         <dialog class="description-dialog full-overlay">
+            <button class="close-button swm-button">&times;</button>
             <div class="description-title-div">
                 <input class="description-title-input non-interactive" maxlength="45" size="40">
             </div>
             <div class="description-body-div">
                 <textarea class="description-textarea swm-textarea non-interactive" placeholder="no description"></textarea>
             </div>
-            <button class="close-button swm-button">&times;</button>
         </dialog>
 
         <dialog class="chat-overlay full-overlay">
@@ -198,6 +198,16 @@
                                   placeholder="type message" rows="6"></textarea>
                     <button class="chat-submit-button swm-button"
                             disabled>submit</button>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog class="midi-editor-overlay full-overlay">
+            <button class="close-button swm-button">&times;</button>
+            <div class="midi-editor-div">
+                <div class="midi-editor-panel"></div>
+                <div class="midi-editor-canvas-wrapper">
+                    <canvas class="midi-editor-canvas"></canvas>
                 </div>
             </div>
         </dialog>

@@ -1131,6 +1131,95 @@ export const aiTrack = async (midiData, instruction, csrfToken) => {
 
 };
 
+
+export const drawMidiCanvas = (audioBuffer, container, topMarginPixels=100, barHeightInPixels=4, barsPerSecond=4) => {
+    const canvas = container.querySelector("canvas")
+    const sampleRate = audioBuffer.sampleRate;   // frames per second
+    const channelData = audioBuffer.getChannelData(0);
+
+    const totalTime = channelData.length / sampleRate;
+    const pixelsPerSecond = barHeightInPixels * barsPerSecond;
+
+    const nBars = Math.floor(channelData.length / sampleRate * barsPerSecond);
+
+    const cssHeight = nBars * barHeightInPixels + topMarginPixels;
+    console.log(cssHeight);
+
+    container.style.height = cssHeight + "px";
+    const rect = canvas.getBoundingClientRect();
+
+    const height = cssHeight;
+    const width = rect.width;
+
+    const ctx = canvas.getContext("2d");
+
+    // scale canvas units to screen pixels
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    canvas.style.width = width + 'px';    // ← add these
+    canvas.style.height = height + 'px';  // ← add these
+    ctx.scale(dpr, dpr);
+    ctx.translate(0, 50);
+
+    console.log(nBars);
+
+    const step = Math.floor(channelData.length / nBars);
+    let maxAmp = 0;
+    const peaks = Array.from({ length: nBars }, (_, ii) => {
+        let sum = 0;
+        for (let jj = 0; jj < step; jj++) {
+            sum += Math.abs(channelData[ii * step + jj])
+        }
+        maxAmp = Math.max(maxAmp, sum / step);
+        return sum / step;
+    });
+
+    const midBar = width / 2 - 80;
+    ctx.fillStyle = "darkgreen";
+    for (let ii = 0; ii < nBars; ii++) {
+        const barLength = 0.5 * peaks[ii] * width / maxAmp;
+        ctx.fillRect(midBar - barLength / 2, ii * barHeightInPixels, barLength, barHeightInPixels * 0.8);
+    }
+    // draw time axis
+    ctx.beginPath();
+    ctx.strokeStyle = "darkblue";
+    ctx.lineWidth = 1;
+    ctx.moveTo(40, 0);
+    ctx.lineTo(40, totalTime * pixelsPerSecond + 10);
+    ctx.stroke();
+    // and ticks and labels
+    for (let ii = 0; ii <= Math.floor(totalTime / 5); ii++) {
+        ctx.beginPath();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "darkslategrey";
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(40, ii * 5 * pixelsPerSecond);
+        ctx.lineTo(0.8 * width, ii * 5 * pixelsPerSecond);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        if (ii % 2 === 0) {
+            // tickmark
+            ctx.beginPath();
+            ctx.strokeStyle = "darkblue";
+            ctx.lineWidth = 2;
+            ctx.moveTo(40, ii * 5 * pixelsPerSecond);
+            ctx.lineTo(45, ii * 5 * pixelsPerSecond);
+            ctx.stroke();
+            // tick labels
+            ctx.font = "14px system-ui, sans-serif";       // CSS font shorthand (size + family required)
+            ctx.fillStyle = "darkblue";        // for fillText
+            // ctx.strokeStyle = "darkblue";      // for strokeText
+            ctx.lineWidth = 1;                 // for strokeText
+            ctx.textAlign = "right";            // "left" | "center" | "right" | "start" | "end"
+            ctx.textBaseline = "middle";
+            ctx.fillText(ii * 5, 35, ii * 5 * pixelsPerSecond);
+            ctx.strokeText(ii * 5, 35, ii * 5 * pixelsPerSecond);
+        }
+    }
+};
+
+
 export const appendToFilename = (filename, suffix) => {
     const i = filename.lastIndexOf('.');
     // if no extension:

@@ -635,7 +635,7 @@ song-track, new-track {
 
 /* dialogs (overlays) styling */
 
-dialog.full-overlay[open] {
+dialog.full-overlay:open {
     position: fixed;
     border: none;
     width: 100%;
@@ -782,6 +782,36 @@ dialog.full-overlay[open] {
     width: 80dvw;
     height: 80dvh;
     line-height: 1.3;
+}
+
+.midi-editor-overlay:open {
+    display: flex;
+    flex-direction: column;
+}
+.midi-editor-overlay .midi-editor-div {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    align-items: center;
+}
+.midi-editor-panel {
+    height: 15dvh;
+}
+.midi-editor-canvas-wrapper {
+    border-radius: 10px;
+    width: 75dvw;
+    max-height: 75dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(128, 128, 128, 0.6) transparent;
+    background-color: blanchedalmond;
+}
+.midi-editor-canvas {
+    display: block;
+    width: 100%;
 }
 
 .scratch-canvas-div {

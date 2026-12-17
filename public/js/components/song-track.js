@@ -11,6 +11,7 @@ import {
     appendToFilename,
     computeAmplitudeEnvelope,
     drawEnvelope,
+    drawMidiCanvas
 } from "../utils.js";
 
 import {
@@ -24,6 +25,7 @@ import {
 } from "../global-utils.js";
 
 const userid = document.querySelector('meta[name="userid"]').content;
+const username = document.querySelector('meta[name="username"]').content;
 
 class SongTrack extends HTMLElement {
     // can omit constructor if not using Shadow DOM
@@ -59,7 +61,7 @@ class SongTrack extends HTMLElement {
         const createdByName = this.getAttribute("created-by-name");
         // get the username of the logged in user (certain features only if track owned by that user)
         const isOwner = userid === createdBy;
-        const hasMidi = this.hasAttribute("midiData");
+        const hasMidi = this.midiData || this.hasAttribute("midiData");
         const volume = this.getAttribute("volume") || 1;
 
         this.innerHTML = `
@@ -102,7 +104,7 @@ class SongTrack extends HTMLElement {
                                 <input class="title-input description-button" type="text" value="${title}" readonly tabindex="-1" title="">
                             </div>
                             <div>
-                                By: ${createdByName}
+                                Created by: ${createdByName}
                             </div>
                         </div>
                         <div class="modified-div hidden-div">
@@ -117,8 +119,9 @@ class SongTrack extends HTMLElement {
                             <button class="description-button">Description</button>
                             <button class="delete-track-button ${!isOwner ? 'hidden-menu-button' : ''}">Delete</button>
                             <button class="confirm-delete-track-button hidden-menu-button">Confirm</button>
-                            <button class="show-envelope-button">Show envelope</button>
+                            <button class="show-envelope-button">Show envelope...</button>
                             <button class="midify-track-button">[Re]Midify</button>
+                            <button class="edit-midi-button ${(!isOwner || !hasMidi) ? 'hidden-menu-button' : ''}">Edit Midi...</button>
                         </div> 
                     </div>
                     <label class="swm-checkbox mute-checkbox-label hidden-label">
@@ -425,16 +428,14 @@ class SongTrack extends HTMLElement {
 
                 const midiTrack = document.createElement("song-track");
                 const timeStamp = `${Date.now()}`;
-                const createdBy = this.getAttribute("created-by");
-                const createdByName = this.getAttribute("created-by-name");
                 midiTrack.setAttribute("trackId", timeStamp);
                 midiTrack.setAttribute("filename", appendToFilename(this.getAttribute("filename"),`midi-${timeStamp}`));
                 // create a url for the audio blob
                 midiTrack.blob = midiBlob;
                 midiTrack.setAttribute("title", this.getAttribute("title") + ` (midified ${instrument})`);
                 midiTrack.setAttribute("description", `Midified version of ${this.getAttribute("title")}`);
-                midiTrack.setAttribute("created-by", createdBy);
-                midiTrack.setAttribute("created-by-name", createdByName);
+                midiTrack.setAttribute("created-by", userid);
+                midiTrack.setAttribute("created-by-name", username);
                 midiTrack.setAttribute("saved", "false");
                 // add the dupTrack below this track
                 // console.log(midiTrack);
@@ -503,8 +504,6 @@ class SongTrack extends HTMLElement {
                 console.log("duplicate the whole track please");
                 const dupTrack = document.createElement("song-track");
                 const timeStamp = `${Date.now()}`;
-                const createdBy = this.getAttribute("created-by");
-                const createdByName = this.getAttribute("created-by-name");
                 dupTrack.setAttribute("trackId", timeStamp);
                 dupTrack.setAttribute("filename", appendToFilename(this.getAttribute("filename"), `copy-${timeStamp}`));
                 // create a url for the audio blob
@@ -512,12 +511,16 @@ class SongTrack extends HTMLElement {
                 dupTrack.blob = this.recordedBlob;
                 dupTrack.setAttribute("title", this.getAttribute("title") + " (copy)");
                 dupTrack.setAttribute("description", this.getAttribute("description"));
-                dupTrack.setAttribute("created-by", createdBy);
-                dupTrack.setAttribute("created-by-name", createdByName);
+                dupTrack.setAttribute("created-by", userid);
+                dupTrack.setAttribute("created-by-name", username);
                 dupTrack.setAttribute("saved", "false");
+                if (this.midiData) {
+                    dupTrack.setAttribute("midiData",  JSON.stringify(this.midiData));
+                }
                 // add the dupTrack below this track
                 // console.log(dupTrack);
                 this.after(dupTrack);
+                console.log(dupTrack.midiData);
                 // close the dots menu
                 dotsMenuWrap.classList.remove("open-menu");
             } else if (e.target.closest(".save-track-button")) {
@@ -601,6 +604,17 @@ class SongTrack extends HTMLElement {
 
             } else if (e.target.closest(".midify-track-button")) {
                 this.midify();
+                dotsMenuWrap.classList.remove("open-menu");
+            } else if (e.target.closest(".edit-midi-button")) {
+                const midiEditorOverlayDialog = parentSong.querySelector(".midi-editor-overlay");
+                const audioBuffer = this.wavesurfer.getDecodedData();
+                const audioCanvasWrapper = midiEditorOverlayDialog.querySelector(".midi-editor-canvas-wrapper");
+                midiEditorOverlayDialog.showModal();
+                drawMidiCanvas(audioBuffer, audioCanvasWrapper);
+                const closeButton = midiEditorOverlayDialog.querySelector(".close-button");
+                closeButton.addEventListener("click", (e) => {
+                    midiEditorOverlayDialog.close();
+                }, {"once": true});
                 dotsMenuWrap.classList.remove("open-menu");
             } else if (e.target.closest(".show-envelope-button")) {
 
