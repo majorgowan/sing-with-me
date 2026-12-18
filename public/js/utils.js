@@ -1132,7 +1132,7 @@ export const aiTrack = async (midiData, instruction, csrfToken) => {
 };
 
 
-export const drawMidiCanvas = (audioBuffer, container, topMarginPixels=100, barHeightInPixels=4, barsPerSecond=4) => {
+export const drawMidiCanvas = (audioBuffer, container, marginPixels=50, barHeightInPixels=4, barsPerSecond=4) => {
     const canvas = container.querySelector("canvas")
     const sampleRate = audioBuffer.sampleRate;   // frames per second
     const channelData = audioBuffer.getChannelData(0);
@@ -1142,8 +1142,7 @@ export const drawMidiCanvas = (audioBuffer, container, topMarginPixels=100, barH
 
     const nBars = Math.floor(channelData.length / sampleRate * barsPerSecond);
 
-    const cssHeight = nBars * barHeightInPixels + topMarginPixels;
-    console.log(cssHeight);
+    const cssHeight = nBars * barHeightInPixels + 2 * marginPixels;
 
     container.style.height = cssHeight + "px";
     const rect = canvas.getBoundingClientRect();
@@ -1152,6 +1151,7 @@ export const drawMidiCanvas = (audioBuffer, container, topMarginPixels=100, barH
     const width = rect.width;
 
     const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // scale canvas units to screen pixels
     const dpr = window.devicePixelRatio || 1;
@@ -1160,9 +1160,7 @@ export const drawMidiCanvas = (audioBuffer, container, topMarginPixels=100, barH
     canvas.style.width = width + 'px';    // ← add these
     canvas.style.height = height + 'px';  // ← add these
     ctx.scale(dpr, dpr);
-    ctx.translate(0, 50);
-
-    console.log(nBars);
+    ctx.translate(0, marginPixels);
 
     const step = Math.floor(channelData.length / nBars);
     let maxAmp = 0;
@@ -1189,22 +1187,23 @@ export const drawMidiCanvas = (audioBuffer, container, topMarginPixels=100, barH
     ctx.lineTo(40, totalTime * pixelsPerSecond + 10);
     ctx.stroke();
     // and ticks and labels
-    for (let ii = 0; ii <= Math.floor(totalTime / 5); ii++) {
+    const lineStep = 1;
+    for (let ii = 0; ii <= Math.floor(totalTime / lineStep); ii++) {
         ctx.beginPath();
         ctx.lineWidth = 1;
         ctx.strokeStyle = "darkslategrey";
-        ctx.setLineDash([4, 4]);
-        ctx.moveTo(40, ii * 5 * pixelsPerSecond);
-        ctx.lineTo(0.8 * width, ii * 5 * pixelsPerSecond);
+        ctx.setLineDash([2, 5]);
+        ctx.moveTo(40, ii * lineStep * pixelsPerSecond);
+        ctx.lineTo(width, ii * lineStep * pixelsPerSecond);
         ctx.stroke();
         ctx.setLineDash([]);
-        if (ii % 2 === 0) {
+        if (ii % Math.floor(5 / lineStep) === 0) {
             // tickmark
             ctx.beginPath();
             ctx.strokeStyle = "darkblue";
             ctx.lineWidth = 2;
-            ctx.moveTo(40, ii * 5 * pixelsPerSecond);
-            ctx.lineTo(45, ii * 5 * pixelsPerSecond);
+            ctx.moveTo(40, ii * lineStep * pixelsPerSecond);
+            ctx.lineTo(45, ii * lineStep * pixelsPerSecond);
             ctx.stroke();
             // tick labels
             ctx.font = "14px system-ui, sans-serif";       // CSS font shorthand (size + family required)
@@ -1213,10 +1212,57 @@ export const drawMidiCanvas = (audioBuffer, container, topMarginPixels=100, barH
             ctx.lineWidth = 1;                 // for strokeText
             ctx.textAlign = "right";            // "left" | "center" | "right" | "start" | "end"
             ctx.textBaseline = "middle";
-            ctx.fillText(ii * 5, 35, ii * 5 * pixelsPerSecond);
-            ctx.strokeText(ii * 5, 35, ii * 5 * pixelsPerSecond);
+            ctx.fillText(ii * lineStep, 35, ii * lineStep * pixelsPerSecond);
+            ctx.strokeText(ii * lineStep, 35, ii * lineStep * pixelsPerSecond);
         }
     }
+};
+
+
+export const setMidiMarks = (midiData, container, marginPixels, pixelsPerSecond) => {
+
+    const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+
+    const w = container.clientWidth;  // number, in CSS pixels
+
+    const createMidiElement = (onset, note, duration, volume, side=1) => {
+        const vertical = marginPixels + onset * pixelsPerSecond;
+        const horizontal = (0.75 + side * (0.07 + 0.03 * Math.random())) * w;
+
+        const midiWrapper = document.createElement("div");
+        midiWrapper.classList.add("midi-editor-midi-element");
+
+        const midiElement = document.createElement("div");
+        const noteName = noteNames[note % 12];
+        const octave = Math.floor(note / 12) - 1;
+        midiElement.textContent = `${note} (${noteName}${octave})`;
+        midiElement.title = `onset: ${onset.toFixed(1)} s\nduration: ${duration.toFixed(2)}`;
+        midiElement.classList.add("midi-editor-midi-element-label");
+        midiElement.style.top = vertical + "px";
+        midiElement.style.left = horizontal + "px";
+        midiElement.style.height = duration * pixelsPerSecond + "px";
+
+        const midiElementLine = document.createElement("div");
+        midiElementLine.classList.add("midi-editor-midi-element-line");
+        midiElementLine.style.top = vertical + "px";
+        midiElementLine.style.left = 40 + "px";
+        midiElementLine.style.width = horizontal - 40 + "px";
+        midiElementLine.style.height = "3px";
+
+        midiWrapper.appendChild(midiElementLine);
+        midiWrapper.appendChild(midiElement);
+
+        return midiWrapper;
+    };
+
+    // clear any old ones
+    container.querySelectorAll(".midi-editor-midi-element").forEach(el => el.remove());
+
+    midiData.onsets.forEach((onset, ii) => {
+        const side = 2 * (ii % 2) - 1;
+        const midiElement = createMidiElement(onset, midiData.notes[ii], midiData.durations[ii], midiData.volumes[ii], side);
+        container.appendChild(midiElement);
+    });
 };
 
 

@@ -800,6 +800,7 @@ dialog.full-overlay:open {
     height: 15dvh;
 }
 .midi-editor-canvas-wrapper {
+    position: relative;
     border-radius: 10px;
     width: 75dvw;
     max-height: 75dvh;
@@ -812,6 +813,24 @@ dialog.full-overlay:open {
 .midi-editor-canvas {
     display: block;
     width: 100%;
+}
+.midi-editor-midi-element {
+    display: contents;
+}
+.midi-editor-midi-element-line {
+    position: absolute;
+    border: none;
+    background-color: rgba(139, 69, 19, 0.5);
+}
+.midi-editor-midi-element-label {
+    position: absolute;
+    padding: 4px;
+    border: solid 2px saddlebrown;
+    background-color: rgba(128, 128, 128, 0.2);
+    border-radius: 5px;
+    font-family: system-ui, sans-serif;
+    font-weight: bold;
+    font-size: small;
 }
 
 .scratch-canvas-div {

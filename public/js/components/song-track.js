@@ -11,7 +11,8 @@ import {
     appendToFilename,
     computeAmplitudeEnvelope,
     drawEnvelope,
-    drawMidiCanvas
+    drawMidiCanvas,
+    setMidiMarks
 } from "../utils.js";
 
 import {
@@ -606,16 +607,36 @@ class SongTrack extends HTMLElement {
                 this.midify();
                 dotsMenuWrap.classList.remove("open-menu");
             } else if (e.target.closest(".edit-midi-button")) {
+
+                // TODO: add TEXTAREA TO THE EDITOR-PANEL
+                //       - see textarea_midi_eidtor_chat.md file for idea
+                //       - parse and redraw on "change" rather than "input"
+                //       - only redraw after testing JSON and other logic
+                // TODO: implement player inside editor (both audioBuffer and midi)
+                //       - select instrument for midi
+                //       - animate a line moving with time as it plays (maybe shading the upper part)
+
                 const midiEditorOverlayDialog = parentSong.querySelector(".midi-editor-overlay");
                 const audioBuffer = this.wavesurfer.getDecodedData();
-                const audioCanvasWrapper = midiEditorOverlayDialog.querySelector(".midi-editor-canvas-wrapper");
+                const midiEditorCanvasWrapper = midiEditorOverlayDialog.querySelector(".midi-editor-canvas-wrapper");
                 midiEditorOverlayDialog.showModal();
-                drawMidiCanvas(audioBuffer, audioCanvasWrapper);
-                const closeButton = midiEditorOverlayDialog.querySelector(".close-button");
-                closeButton.addEventListener("click", (e) => {
+                const topMargin = 50;
+                const barHeight = 8;
+                const barsPerSecond = 10;
+                drawMidiCanvas(audioBuffer, midiEditorCanvasWrapper, topMargin, barHeight, barsPerSecond);
+                setMidiMarks(this.midiData, midiEditorCanvasWrapper, topMargin, barHeight * barsPerSecond);
+
+                const cancelButton = midiEditorOverlayDialog.querySelector(".cancel-button");
+                const saveButton = midiEditorOverlayDialog.querySelector(".save-button");
+                cancelButton.addEventListener("click", (e) => {
                     midiEditorOverlayDialog.close();
                 }, {"once": true});
+                saveButton.addEventListener("click", (e) => {
+                    midiEditorOverlayDialog.close();
+                }, {"once": true});
+
                 dotsMenuWrap.classList.remove("open-menu");
+
             } else if (e.target.closest(".show-envelope-button")) {
 
                 const audioBuffer = this.wavesurfer.getDecodedData();
