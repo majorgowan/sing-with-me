@@ -626,6 +626,16 @@ class SongTrack extends HTMLElement {
                 drawMidiCanvas(audioBuffer, midiEditorCanvasWrapper, topMargin, barHeight, barsPerSecond);
                 setMidiMarks(this.midiData, midiEditorCanvasWrapper, topMargin, barHeight * barsPerSecond);
 
+                // rerun setup if window size changes
+                let resizeTimeout;
+                window.addEventListener("resize", () => {
+                    clearTimeout(resizeTimeout);
+                    resizeTimeout = setTimeout(() => {
+                        drawMidiCanvas(audioBuffer, midiEditorCanvasWrapper, topMargin, barHeight, barsPerSecond);
+                        setMidiMarks(this.midiData, midiEditorCanvasWrapper, topMargin, barHeight * barsPerSecond);
+                    }, 150);
+                });
+
                 // instrument selector
                 const instrumentPopover = midiEditorOverlayDialog.querySelector(".instrument-popover");
                 instrumentPopover.classList.add("hidden-div");

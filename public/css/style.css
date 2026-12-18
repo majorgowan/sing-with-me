@@ -797,24 +797,24 @@ dialog.full-overlay:open {
     align-items: center;
 }
 .midi-editor-panel {
-    height: 15dvh;
+    height: 25dvh;
     display: flex;
     margin: 5px;
-    flex-direction: row;
+    flex-direction: column;
     align-items: center;
 }
 .midi-editor-panel .song-button-panel {
     position: relative;
-    margin: 10px;
+    margin: 5px;
 }
 .midi-editor-panel .midi-editor-select-instrument {
-    width: 9rem;
+    width: 8rem;
 }
 .midi-editor-canvas-wrapper {
     position: relative;
     border-radius: 10px;
-    width: 75dvw;
-    max-height: 75dvh;
+    width: 80dvw;
+    max-height: 65dvh;
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: thin;

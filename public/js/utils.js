@@ -1161,6 +1161,9 @@ function lerpColor(c1, c2, t) {
 
 export const drawMidiCanvas = (audioBuffer, container, marginPixels=50, barHeightInPixels=4, barsPerSecond=4) => {
     const canvas = container.querySelector("canvas")
+    // initialize canvas width to fill container (necessary in case container has resized since first render)
+    canvas.style.width = "100%";
+
     const sampleRate = audioBuffer.sampleRate;   // frames per second
     const channelData = audioBuffer.getChannelData(0);
 
@@ -1256,7 +1259,7 @@ export const setMidiMarks = (midiData, container, marginPixels, pixelsPerSecond)
 
     const createMidiElement = (onset, note, duration, volume, side=1) => {
         const vertical = marginPixels + onset * pixelsPerSecond;
-        const horizontal = (0.75 + side * (0.07 + 0.03 * Math.random())) * w;
+        const horizontal = (0.65 + side * (0.07 + 0.03 * Math.random())) * w;
 
         const midiWrapper = document.createElement("div");
         midiWrapper.classList.add("midi-editor-midi-element");
