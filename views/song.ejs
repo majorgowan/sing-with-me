@@ -119,7 +119,7 @@
                     </label>
                 </div>
             </div>
-            <div class="song-head-button-panel">
+            <div class="song-button-panel">
                 <button class="swm-button add-new-track-button" type="button">
                     Add new track
                 </button>
@@ -129,7 +129,7 @@
                 <button class="swm-button save-song-button" type="button">Save Song</button>
                 <button class="swm-button download-song-button" type="button">Download Song</button>
             </div>
-            <div class="song-head-button-panel">
+            <div class="song-button-panel">
                 <div class="vcr-button-panel">
                     <button class="swm-vcr-button stop-all-button" title="Stop all tracks"><svg width="22" height="22"><use href="#i-stop"/></svg></button>
                     <button class="swm-vcr-button pause-all-button" title="Pause all track"><svg width="22" height="22"><use href="#i-pause"/></svg></button>
@@ -205,8 +205,25 @@
         <dialog class="midi-editor-overlay full-overlay">
             <div class="midi-editor-div">
                 <div class="midi-editor-panel">
-                    <button class="swm-button save-button">Save</button>
-                    <button class="swm-button cancel-button">Cancel</button>
+                    <div class="song-button-panel">
+                        <button class="swm-button play-track-button">Play Track</button>
+                        <button class="swm-button play-midi-button">Play Midi</button>
+                        <button class="swm-button midi-editor-select-instrument">&#x1F3B9; Piano</button>
+                        <div class="hidden-div instrument-popover popover">
+                            <button class="popover-item" data-instrument="piano">&#x1F3B9; Piano</button>
+                            <button class="popover-item" data-instrument="violin">&#x1F3BB; Violin</button>
+                            <button class="popover-item" data-instrument="cello">&#x1F3BB; Cello</button>
+                            <button class="popover-item" data-instrument="guitar_acoustic">&#x1F3B8; Acoustic Guitar</button>
+                            <button class="popover-item" data-instrument="flute">&#x1FA88; Flute</button>
+                            <button class="popover-item" data-instrument="saxophone">&#x1F3B7; Sax</button>
+                            <button class="popover-item" data-instrument="guitar_nylon">&#x1F3B8; Nylon Guitar</button>
+                            <button class="popover-item" data-instrument="synth">&#x1F3B9; Synth</button>
+                        </div>
+                    </div>
+                    <div class="song-button-panel">
+                        <button class="swm-button save-button">Keep</button>
+                        <button class="swm-button cancel-button">Discard</button>
+                    </div>
                 </div>
                 <div class="midi-editor-canvas-wrapper">
                     <canvas class="midi-editor-canvas"></canvas>

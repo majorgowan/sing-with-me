@@ -216,7 +216,7 @@ header {
     border: none;
 }
 
-.song-head-button-panel {
+.song-button-panel {
     display: flex;
     margin-top: 20px;
     border-radius: 15px;
@@ -798,6 +798,17 @@ dialog.full-overlay:open {
 }
 .midi-editor-panel {
     height: 15dvh;
+    display: flex;
+    margin: 5px;
+    flex-direction: row;
+    align-items: center;
+}
+.midi-editor-panel .song-button-panel {
+    position: relative;
+    margin: 10px;
+}
+.midi-editor-panel .midi-editor-select-instrument {
+    width: 9rem;
 }
 .midi-editor-canvas-wrapper {
     position: relative;
@@ -816,21 +827,30 @@ dialog.full-overlay:open {
 }
 .midi-editor-midi-element {
     display: contents;
+    /* background-color: rgba(199, 129, 79, 0.8); */
+    --bg: transparent;
+    background: var(--bg);
 }
 .midi-editor-midi-element-line {
     position: absolute;
     border: none;
-    background-color: rgba(139, 69, 19, 0.5);
+    background-color: inherit;
+    /* background-color: rgba(139, 69, 19, 0.6); */
 }
 .midi-editor-midi-element-label {
     position: absolute;
     padding: 4px;
     border: solid 2px saddlebrown;
-    background-color: rgba(128, 128, 128, 0.2);
     border-radius: 5px;
     font-family: system-ui, sans-serif;
     font-weight: bold;
     font-size: small;
+    background-color: inherit;
+    /* background-color: rgba(199, 129, 79, 0.8); */
+}
+.midi-editor-midi-element:hover {
+    background-color: rgba(180, 180, 180, 0.8);
+    cursor: pointer;
 }
 
 .scratch-canvas-div {

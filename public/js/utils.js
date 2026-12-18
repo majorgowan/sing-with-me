@@ -884,6 +884,23 @@ export const createDrumLoop = (measureLength, bpm) => {
 }
 
 
+export const playMidi = (midiData, instrument) => {
+    const transport = Tone.getTransport();
+
+    // TODO: play the midi signal
+
+    return {
+        "reset": () => {
+            transport.stop();
+            transport.position = 0;
+        },
+        "start": () => transport.start("+0.1"),
+        "stop": () => transport.stop(),
+        "getTime": () => transport.seconds
+    }
+};
+
+
 async function chordsToBlob(chordChanges, bpm, pattern, instrument) {
 
     const strum = (synth, time, notes, direction) => {
@@ -1132,6 +1149,16 @@ export const aiTrack = async (midiData, instruction, csrfToken) => {
 };
 
 
+function lerpColor(c1, c2, t) {
+    // c1, c2 are [r, g, b] arrays (0–255)
+    return [
+        Math.round(c1[0] + (c2[0] - c1[0]) * t),
+        Math.round(c1[1] + (c2[1] - c1[1]) * t),
+        Math.round(c1[2] + (c2[2] - c1[2]) * t),
+    ];
+}
+
+
 export const drawMidiCanvas = (audioBuffer, container, marginPixels=50, barHeightInPixels=4, barsPerSecond=4) => {
     const canvas = container.querySelector("canvas")
     const sampleRate = audioBuffer.sampleRate;   // frames per second
@@ -1173,10 +1200,10 @@ export const drawMidiCanvas = (audioBuffer, container, marginPixels=50, barHeigh
         return sum / step;
     });
 
-    const midBar = width / 2 - 80;
+    const midBar = width / 3;
     ctx.fillStyle = "darkgreen";
     for (let ii = 0; ii < nBars; ii++) {
-        const barLength = 0.5 * peaks[ii] * width / maxAmp;
+        const barLength = 0.3 * peaks[ii] * width / maxAmp;
         ctx.fillRect(midBar - barLength / 2, ii * barHeightInPixels, barLength, barHeightInPixels * 0.8);
     }
     // draw time axis
@@ -1224,6 +1251,8 @@ export const setMidiMarks = (midiData, container, marginPixels, pixelsPerSecond)
     const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
     const w = container.clientWidth;  // number, in CSS pixels
+    const quietColour = [255, 182, 193];
+    const loudColour = [139, 0, 0];
 
     const createMidiElement = (onset, note, duration, volume, side=1) => {
         const vertical = marginPixels + onset * pixelsPerSecond;
@@ -1236,7 +1265,6 @@ export const setMidiMarks = (midiData, container, marginPixels, pixelsPerSecond)
         const noteName = noteNames[note % 12];
         const octave = Math.floor(note / 12) - 1;
         midiElement.textContent = `${note} (${noteName}${octave})`;
-        midiElement.title = `onset: ${onset.toFixed(1)} s\nduration: ${duration.toFixed(2)}`;
         midiElement.classList.add("midi-editor-midi-element-label");
         midiElement.style.top = vertical + "px";
         midiElement.style.left = horizontal + "px";
@@ -1247,10 +1275,20 @@ export const setMidiMarks = (midiData, container, marginPixels, pixelsPerSecond)
         midiElementLine.style.top = vertical + "px";
         midiElementLine.style.left = 40 + "px";
         midiElementLine.style.width = horizontal - 40 + "px";
-        midiElementLine.style.height = "3px";
+        midiElementLine.style.height = "4px";
 
         midiWrapper.appendChild(midiElementLine);
         midiWrapper.appendChild(midiElement);
+
+        midiWrapper.title = (
+            midiElement.textContent
+            + `\nonset: ${onset.toFixed(1)} s`
+            + `\nduration: ${duration.toFixed(2)} s`
+            + `\nvolume: ${volume.toFixed(2)}`
+        );
+
+        const [rr, gg, bb] = lerpColor(quietColour, loudColour, volume);
+        midiWrapper.style.setProperty("--bg", `rgba(${rr}, ${gg}, ${bb}, 0.8)`);
 
         return midiWrapper;
     };
@@ -1258,11 +1296,15 @@ export const setMidiMarks = (midiData, container, marginPixels, pixelsPerSecond)
     // clear any old ones
     container.querySelectorAll(".midi-editor-midi-element").forEach(el => el.remove());
 
-    midiData.onsets.forEach((onset, ii) => {
+    for (let ii = midiData.onsets.length - 1; ii >= 0; ii--) {
         const side = 2 * (ii % 2) - 1;
-        const midiElement = createMidiElement(onset, midiData.notes[ii], midiData.durations[ii], midiData.volumes[ii], side);
+        const midiElement = createMidiElement(
+            midiData.onsets[ii], midiData.notes[ii],
+            midiData.durations[ii], midiData.volumes[ii],
+            side
+        );
         container.appendChild(midiElement);
-    });
+    }
 };
 
 

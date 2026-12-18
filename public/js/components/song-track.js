@@ -139,14 +139,14 @@ class SongTrack extends HTMLElement {
                             <button class="swm-vcr-button stop-track-button" title="Stop track"><svg width="20" height="20"><use href="#i-stop"/></svg></button>
                             <button class="swm-button midi-instrument-button ${!hasMidi ? 'hidden-button' : ''}" type="button">Midi</button>
                             <div class="hidden-div instrument-popover popover">
-                                <button class="popover-item" data-instrument="piano">🎹 Piano</button>
-                                <button class="popover-item" data-instrument="violin">🎻 Violin</button>
-                                <button class="popover-item" data-instrument="cello">🎻 Cello</button>
-                                <button class="popover-item" data-instrument="guitar_acoustic">🎸 Acoustic Guitar</button>
-                                <button class="popover-item" data-instrument="flute">🪈 Flute</button>
-                                <button class="popover-item" data-instrument="saxophone">🎷 Sax</button>
-                                <button class="popover-item" data-instrument="guitar_nylon">🎸 Nylon Guitar</button>
-                                <button class="popover-item" data-instrument="synth">🎹 Synth</button>
+                                <button class="popover-item" data-instrument="piano">&#x1F3B9; Piano</button>
+                                <button class="popover-item" data-instrument="violin">&#x1F3BB; Violin</button>
+                                <button class="popover-item" data-instrument="cello">&#x1F3BB; Cello</button>
+                                <button class="popover-item" data-instrument="guitar_acoustic">&#x1F3B8; Acoustic Guitar</button>
+                                <button class="popover-item" data-instrument="flute">&#x1FA88; Flute</button>
+                                <button class="popover-item" data-instrument="saxophone">&#x1F3B7; Sax</button>
+                                <button class="popover-item" data-instrument="guitar_nylon">&#x1F3B8; Nylon Guitar</button>
+                                <button class="popover-item" data-instrument="synth">&#x1F3B9; Synth</button>
                             </div>
                             <button class="swm-button ai-track-button ${!hasMidi ? 'hidden-button' : ''}" type="button">AI</button>
                             <div class="spinner-div ai-spinner-div hidden-div"></div>
@@ -626,16 +626,27 @@ class SongTrack extends HTMLElement {
                 drawMidiCanvas(audioBuffer, midiEditorCanvasWrapper, topMargin, barHeight, barsPerSecond);
                 setMidiMarks(this.midiData, midiEditorCanvasWrapper, topMargin, barHeight * barsPerSecond);
 
-                const cancelButton = midiEditorOverlayDialog.querySelector(".cancel-button");
-                const saveButton = midiEditorOverlayDialog.querySelector(".save-button");
-                cancelButton.addEventListener("click", (e) => {
-                    midiEditorOverlayDialog.close();
-                }, {"once": true});
-                saveButton.addEventListener("click", (e) => {
-                    midiEditorOverlayDialog.close();
-                }, {"once": true});
+                // instrument selector
+                const instrumentPopover = midiEditorOverlayDialog.querySelector(".instrument-popover");
+                instrumentPopover.classList.add("hidden-div");
 
                 dotsMenuWrap.classList.remove("open-menu");
+
+                midiEditorOverlayDialog.addEventListener("click", (e) => {
+                    if (e.target.closest(".cancel-button")) {
+                        midiEditorOverlayDialog.close();
+                    } else if (e.target.closest(".save-button")) {
+                        midiEditorOverlayDialog.close();
+                    } else if (e.target.closest(".midi-editor-select-instrument")) {
+                        e.stopPropagation();
+                        instrumentPopover.classList.toggle("hidden-div");
+                    } else if (e.target.closest(".instrument-popover")) {
+                        const selectButton = midiEditorOverlayDialog.querySelector(".midi-editor-select-instrument");
+                        const instrumentButton = e.target.closest("[data-instrument]");
+                        selectButton.textContent = instrumentButton.textContent;
+                        instrumentPopover.classList.add("hidden-div");
+                    }
+                });
 
             } else if (e.target.closest(".show-envelope-button")) {
 
