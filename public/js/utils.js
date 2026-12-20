@@ -884,19 +884,63 @@ export const createDrumLoop = (measureLength, bpm) => {
 }
 
 
-export const playMidi = (midiData, instrument) => {
+export const setupMidiPlayer = async (midiData, instrument) => {
     const transport = Tone.getTransport();
 
-    // TODO: play the midi signal
+    let isStopped = true;
+
+    const buffers = (instrument !== "synth")
+        ? await ensureBuffers(instrument)
+        : null;
+
+    const release = SAMPLE_SOURCES[instrument]?.release ?? 1;
+
+    // create synthesizer bzw. instrument
+    const synth = (instrument === "synth")
+        ? new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "fatsawtooth" },
+            envelope: { attack: 0.01, decay: 0.2, sustain: 0.5, release: 1 },
+        }).toDestination()
+        : new Tone.Sampler(buffers, null, null).set({ release }).toDestination();
+
+    // base volume value
+    synth.volume.value = 2;
+
+    // cancel existing midi play
+    transport.cancel();
+
+    // compute total duration for stopper
+    const totalDuration = Math.max(...midiData.notes.map((_, ii) => midiData.onsets[ii] + midiData.durations[ii]));
+
+    // schedule the stopper for that moment
+    transport.schedule(() => {
+        transport.stop();
+        isStopped = true;
+        // e.g. reset playhead, update button state, etc.
+    }, totalDuration);
+
+    midiData.notes.forEach((midi, ii) => {
+        transport.schedule((t) => {
+            synth.triggerAttackRelease(
+                Tone.Frequency(midi, "midi"),
+                midiData.durations[ii],
+                t,
+                midiData.volumes[ii]
+            );
+        }, midiData.onsets[ii]);
+    });
 
     return {
         "reset": () => {
             transport.stop();
             transport.position = 0;
+            isStopped = true;
         },
-        "start": () => transport.start("+0.1"),
-        "stop": () => transport.stop(),
-        "getTime": () => transport.seconds
+        "start": () => {transport.start("+0.1"); isStopped = false;},
+        "stop": () => {transport.stop(); isStopped = true;},
+        "setVolume": (db) => { synth.volume.value = db; },
+        "getTime": () => transport.seconds,
+        "isStopped": () => isStopped
     }
 };
 
@@ -1159,7 +1203,7 @@ function lerpColor(c1, c2, t) {
 }
 
 
-export const drawMidiCanvas = (audioBuffer, container, marginPixels=50, barHeightInPixels=4, barsPerSecond=4) => {
+export const drawMidiCanvas = (audioBuffer, container, tAxisX=40, marginPixels=50, barHeightInPixels=4, barsPerSecond=4) => {
     const canvas = container.querySelector("canvas")
     // initialize canvas width to fill container (necessary in case container has resized since first render)
     canvas.style.width = "100%";
@@ -1213,8 +1257,8 @@ export const drawMidiCanvas = (audioBuffer, container, marginPixels=50, barHeigh
     ctx.beginPath();
     ctx.strokeStyle = "darkblue";
     ctx.lineWidth = 1;
-    ctx.moveTo(40, 0);
-    ctx.lineTo(40, totalTime * pixelsPerSecond + 10);
+    ctx.moveTo(tAxisX, 0);
+    ctx.lineTo(tAxisX, totalTime * pixelsPerSecond + 10);
     ctx.stroke();
     // and ticks and labels
     const lineStep = 1;
@@ -1223,7 +1267,7 @@ export const drawMidiCanvas = (audioBuffer, container, marginPixels=50, barHeigh
         ctx.lineWidth = 1;
         ctx.strokeStyle = "darkslategrey";
         ctx.setLineDash([2, 5]);
-        ctx.moveTo(40, ii * lineStep * pixelsPerSecond);
+        ctx.moveTo(tAxisX, ii * lineStep * pixelsPerSecond);
         ctx.lineTo(width, ii * lineStep * pixelsPerSecond);
         ctx.stroke();
         ctx.setLineDash([]);
@@ -1232,8 +1276,8 @@ export const drawMidiCanvas = (audioBuffer, container, marginPixels=50, barHeigh
             ctx.beginPath();
             ctx.strokeStyle = "darkblue";
             ctx.lineWidth = 2;
-            ctx.moveTo(40, ii * lineStep * pixelsPerSecond);
-            ctx.lineTo(45, ii * lineStep * pixelsPerSecond);
+            ctx.moveTo(tAxisX, ii * lineStep * pixelsPerSecond);
+            ctx.lineTo(tAxisX, ii * lineStep * pixelsPerSecond);
             ctx.stroke();
             // tick labels
             ctx.font = "14px system-ui, sans-serif";       // CSS font shorthand (size + family required)
@@ -1249,7 +1293,7 @@ export const drawMidiCanvas = (audioBuffer, container, marginPixels=50, barHeigh
 };
 
 
-export const setMidiMarks = (midiData, container, marginPixels, pixelsPerSecond) => {
+export const setMidiMarks = (midiData, container, tAxisX, marginPixels, pixelsPerSecond) => {
 
     const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
@@ -1276,8 +1320,8 @@ export const setMidiMarks = (midiData, container, marginPixels, pixelsPerSecond)
         const midiElementLine = document.createElement("div");
         midiElementLine.classList.add("midi-editor-midi-element-line");
         midiElementLine.style.top = vertical + "px";
-        midiElementLine.style.left = 40 + "px";
-        midiElementLine.style.width = horizontal - 40 + "px";
+        midiElementLine.style.left = tAxisX + "px";
+        midiElementLine.style.width = horizontal - tAxisX + "px";
         midiElementLine.style.height = "4px";
 
         midiWrapper.appendChild(midiElementLine);
@@ -1308,6 +1352,15 @@ export const setMidiMarks = (midiData, container, marginPixels, pixelsPerSecond)
         );
         container.appendChild(midiElement);
     }
+
+    // add a progress bar for playback
+    const progressBarDiv = document.createElement("div");
+    progressBarDiv.classList.add("midi-editor-progress-bar-div");
+    progressBarDiv.classList.add("hidden-div");
+    progressBarDiv.style.top = marginPixels + "px";
+    progressBarDiv.style.left = tAxisX + "px";
+    progressBarDiv.style.width = w - tAxisX + "px";
+    container.appendChild(progressBarDiv);
 };
 
 

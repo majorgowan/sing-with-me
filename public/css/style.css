@@ -635,8 +635,12 @@ song-track, new-track {
 
 /* dialogs (overlays) styling */
 
-dialog.full-overlay:open {
+dialog.full-overlay[open] {
     position: fixed;
+    top: 0;    /* to support old Windows 8 Chrome */
+    right: 0;  /* to support old Windows 8 Chrome */
+    bottom: 0; /* to support old Windows 8 Chrome */
+    left: 0;   /* to support old Windows 8 Chrome */
     border: none;
     width: 100%;
     height: 100%;
@@ -779,12 +783,14 @@ dialog.full-overlay:open {
 }
 .description-dialog .description-textarea {
     padding: 20px;
+    width: 80vw;
     width: 80dvw;
+    height: 80vh;  /* old browsers don't support dvh */
     height: 80dvh;
     line-height: 1.3;
 }
 
-.midi-editor-overlay:open {
+.midi-editor-overlay[open] {
     display: flex;
     flex-direction: column;
 }
@@ -797,6 +803,7 @@ dialog.full-overlay:open {
     align-items: center;
 }
 .midi-editor-panel {
+    height: 25vh;   /* old browsers don't support dvh */
     height: 25dvh;
     display: flex;
     margin: 5px;
@@ -813,12 +820,15 @@ dialog.full-overlay:open {
 .midi-editor-canvas-wrapper {
     position: relative;
     border-radius: 10px;
+    width: 80vw;
     width: 80dvw;
+    max-height: 65vh;  /* old browsers don't support dvh */
     max-height: 65dvh;
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: thin;
     scrollbar-color: rgba(128, 128, 128, 0.6) transparent;
+    scrollbar-gutter: stable;
     background-color: blanchedalmond;
 }
 .midi-editor-canvas {
@@ -851,6 +861,13 @@ dialog.full-overlay:open {
 .midi-editor-midi-element:hover {
     background-color: rgba(180, 180, 180, 0.8);
     cursor: pointer;
+}
+.midi-editor-canvas-wrapper .midi-editor-progress-bar-div {
+    position: absolute;
+    border: none;
+    border-bottom: solid 3px rgba(100, 100, 100, 0.4);
+    background-color: rgba(100, 100, 100, 0.1);
+    height: 0;
 }
 
 .scratch-canvas-div {

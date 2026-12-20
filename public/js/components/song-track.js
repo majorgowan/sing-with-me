@@ -12,7 +12,8 @@ import {
     computeAmplitudeEnvelope,
     drawEnvelope,
     drawMidiCanvas,
-    setMidiMarks
+    setMidiMarks,
+    setupMidiPlayer
 } from "../utils.js";
 
 import {
@@ -24,6 +25,9 @@ import {
 import {
     animateScroll
 } from "../global-utils.js";
+
+// import Tone.js library
+import * as Tone from "https://esm.sh/tone@15.5.54";
 
 const userid = document.querySelector('meta[name="userid"]').content;
 const username = document.querySelector('meta[name="username"]').content;
@@ -354,6 +358,9 @@ class SongTrack extends HTMLElement {
 
         const parentSong = this.closest("song-div");
 
+        // controllers for removing listenerd when dialogs close
+        let midiEditorController = null;
+
         // for selecting a range in the track
         let touchTimer = null;   // for reducing touchscreen sensitivity
         let startTouchX, startTouchY;
@@ -608,6 +615,9 @@ class SongTrack extends HTMLElement {
                 dotsMenuWrap.classList.remove("open-menu");
             } else if (e.target.closest(".edit-midi-button")) {
 
+                midiEditorController?.abort();  // kills all listeners from the previous open
+                midiEditorController = new AbortController();
+
                 // TODO: add TEXTAREA TO THE EDITOR-PANEL
                 //       - see textarea_midi_eidtor_chat.md file for idea
                 //       - parse and redraw on "change" rather than "input"
@@ -620,21 +630,37 @@ class SongTrack extends HTMLElement {
                 const audioBuffer = this.wavesurfer.getDecodedData();
                 const midiEditorCanvasWrapper = midiEditorOverlayDialog.querySelector(".midi-editor-canvas-wrapper");
                 midiEditorOverlayDialog.showModal();
+                const tAxisX = 40;
                 const topMargin = 50;
                 const barHeight = 8;
                 const barsPerSecond = 10;
-                drawMidiCanvas(audioBuffer, midiEditorCanvasWrapper, topMargin, barHeight, barsPerSecond);
-                setMidiMarks(this.midiData, midiEditorCanvasWrapper, topMargin, barHeight * barsPerSecond);
+                const pixelsPerSecond = barHeight * barsPerSecond;
+                drawMidiCanvas(audioBuffer, midiEditorCanvasWrapper, tAxisX, topMargin, barHeight, barsPerSecond);
+                setMidiMarks(this.midiData, midiEditorCanvasWrapper, tAxisX, topMargin, barHeight * barsPerSecond);
+
+                const midiData = this.midiData;
 
                 // rerun setup if window size changes
                 let resizeTimeout;
                 window.addEventListener("resize", () => {
                     clearTimeout(resizeTimeout);
                     resizeTimeout = setTimeout(() => {
-                        drawMidiCanvas(audioBuffer, midiEditorCanvasWrapper, topMargin, barHeight, barsPerSecond);
-                        setMidiMarks(this.midiData, midiEditorCanvasWrapper, topMargin, barHeight * barsPerSecond);
+                        drawMidiCanvas(audioBuffer, midiEditorCanvasWrapper, tAxisX, topMargin, barHeight, barsPerSecond);
+                        setMidiMarks(this.midiData, midiEditorCanvasWrapper, tAxisX, topMargin, barHeight * barsPerSecond);
                     }, 150);
-                });
+                }, { "signal": midiEditorController.signal });
+
+                // for aborting autoscroll if user intervenes:
+                let autoScroll = true;
+                let scrollTimeout = null;
+                midiEditorOverlayDialog.addEventListener("wheel", () => {
+                    autoScroll = false;
+                }, { "signal": midiEditorController.signal });
+                // resume autoscroll after 2 seconds of not wheeling
+                midiEditorOverlayDialog.addEventListener("wheel", () => {
+                    clearTimeout(scrollTimeout);
+                    scrollTimeout = setTimeout(() => { autoScroll = true; }, 2000);
+                }, { "signal": midiEditorController.signal });
 
                 // instrument selector
                 const instrumentPopover = midiEditorOverlayDialog.querySelector(".instrument-popover");
@@ -642,21 +668,65 @@ class SongTrack extends HTMLElement {
 
                 dotsMenuWrap.classList.remove("open-menu");
 
-                midiEditorOverlayDialog.addEventListener("click", (e) => {
+                const selectInstrumentButton = midiEditorOverlayDialog.querySelector(".midi-editor-select-instrument");
+                let instrument = selectInstrumentButton.dataset.instrument || "piano";
+                let midiPlayer = null;
+                let midiPlayerInterval = null;
+
+                midiEditorOverlayDialog.addEventListener("click", async (e) => {
                     if (e.target.closest(".cancel-button")) {
+                        if (midiPlayer) midiPlayer.stop();
                         midiEditorOverlayDialog.close();
                     } else if (e.target.closest(".save-button")) {
+                        if (midiPlayer) midiPlayer.stop();
                         midiEditorOverlayDialog.close();
                     } else if (e.target.closest(".midi-editor-select-instrument")) {
                         e.stopPropagation();
                         instrumentPopover.classList.toggle("hidden-div");
                     } else if (e.target.closest(".instrument-popover")) {
-                        const selectButton = midiEditorOverlayDialog.querySelector(".midi-editor-select-instrument");
                         const instrumentButton = e.target.closest("[data-instrument]");
-                        selectButton.textContent = instrumentButton.textContent;
+                        selectInstrumentButton.textContent = instrumentButton.textContent;
+                        instrument = instrumentButton.dataset.instrument;
+                        selectInstrumentButton.dataset.instrument = instrument;
                         instrumentPopover.classList.add("hidden-div");
+                    } else if (e.target.closest(".play-midi-button")) {
+                        Tone.start();
+                        const progressBar = midiEditorOverlayDialog.querySelector(".midi-editor-progress-bar-div");
+                        progressBar.classList.remove("hidden-div");
+                        if (midiPlayer) midiPlayer.stop();
+                        midiPlayer = await setupMidiPlayer(midiData, instrument);
+                        midiPlayer.start();
+                        autoScroll = true;
+                        midiPlayerInterval = setInterval(() => {
+                            if (progressBar) {
+                                const playbackTime = midiPlayer.getTime();
+                                const wrapperHeight = midiEditorCanvasWrapper.clientHeight;
+                                progressBar.style.height = pixelsPerSecond * playbackTime + "px";
+                                if (autoScroll) {
+                                    if ((parseFloat(progressBar.style.height) + topMargin
+                                         > 0.5 * wrapperHeight)
+                                        && (parseFloat(midiEditorCanvasWrapper.style.height)
+                                            - parseFloat(progressBar.style.height) - topMargin
+                                            > 0.5 * wrapperHeight)
+                                        && !(parseFloat(progressBar.style.height) + topMargin - midiEditorCanvasWrapper.scrollTop
+                                             < 0.5 * wrapperHeight)
+                                    ) {
+                                        midiEditorCanvasWrapper.scrollTop = (
+                                            parseFloat(progressBar.style.height) + topMargin
+                                            - 0.5 * wrapperHeight
+                                        );
+                                    }
+                                }
+                            }
+                            if (midiPlayer.isStopped()) {
+                                clearInterval(midiPlayerInterval);
+                                clearTimeout(scrollTimeout);
+                                console.log("finished playing midi");
+                                progressBar.classList.add("hidden-div");
+                            }
+                        }, 100);
                     }
-                });
+                }, { "signal": midiEditorController.signal });
 
             } else if (e.target.closest(".show-envelope-button")) {
 
