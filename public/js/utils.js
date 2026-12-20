@@ -917,7 +917,7 @@ export const setupMidiPlayer = async (midiData, instrument) => {
         transport.stop();
         isStopped = true;
         // e.g. reset playhead, update button state, etc.
-    }, totalDuration);
+    }, totalDuration + 1);
 
     midiData.notes.forEach((midi, ii) => {
         transport.schedule((t) => {

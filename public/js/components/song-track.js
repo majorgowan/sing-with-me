@@ -26,6 +26,8 @@ import {
     animateScroll
 } from "../global-utils.js";
 
+import { AudioPlayer } from "../audio-player.js";
+
 // import Tone.js library
 import * as Tone from "https://esm.sh/tone@15.5.54";
 
@@ -619,12 +621,12 @@ class SongTrack extends HTMLElement {
                 midiEditorController = new AbortController();
 
                 // TODO: add TEXTAREA TO THE EDITOR-PANEL
-                //       - see textarea_midi_eidtor_chat.md file for idea
+                //       - see textarea_midi_editor_chat.md file for idea
                 //       - parse and redraw on "change" rather than "input"
                 //       - only redraw after testing JSON and other logic
-                // TODO: implement player inside editor (both audioBuffer and midi)
-                //       - select instrument for midi
-                //       - animate a line moving with time as it plays (maybe shading the upper part)
+                // TODO: implement player inside editor (both audioBuffer and midi) (todo / [DONE])
+                //       - select instrument for midi [DONE]
+                //       - animate a line moving with time as it plays (maybe shading the upper part) [DONE]
 
                 const midiEditorOverlayDialog = parentSong.querySelector(".midi-editor-overlay");
                 const audioBuffer = this.wavesurfer.getDecodedData();
@@ -653,11 +655,11 @@ class SongTrack extends HTMLElement {
                 // for aborting autoscroll if user intervenes:
                 let autoScroll = true;
                 let scrollTimeout = null;
-                midiEditorOverlayDialog.addEventListener("wheel", () => {
+                midiEditorCanvasWrapper.addEventListener("wheel", () => {
                     autoScroll = false;
                 }, { "signal": midiEditorController.signal });
                 // resume autoscroll after 2 seconds of not wheeling
-                midiEditorOverlayDialog.addEventListener("wheel", () => {
+                midiEditorCanvasWrapper.addEventListener("wheel", () => {
                     clearTimeout(scrollTimeout);
                     scrollTimeout = setTimeout(() => { autoScroll = true; }, 2000);
                 }, { "signal": midiEditorController.signal });
@@ -725,7 +727,17 @@ class SongTrack extends HTMLElement {
                                 progressBar.classList.add("hidden-div");
                             }
                         }, 100);
+                    } else if (e.target.closest(".play-track-button")) {
+                        // TODO: refactor progress bar to utils
+                        //       - EITHER: with generic player object with position() getter / getTime()
+                        //       -     OR: generic Progress Bar that either player can update
+                        //       - be able to play both simultaneously
+                        //       - change buttons to checkboxes with single play / pause / reset buttons
+                        const audioContext = new AudioContext();
+                        const trackPlayer = new AudioPlayer(audioContext, audioBuffer);
+                        trackPlayer.play();
                     }
+
                 }, { "signal": midiEditorController.signal });
 
             } else if (e.target.closest(".show-envelope-button")) {
