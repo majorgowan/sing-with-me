@@ -17,8 +17,11 @@ export class AudioPlayer {
         return !this.playing;
     }
 
-    play() {
+    play(when) {
         if (this.playing) return;
+
+        const t = when ?? this.ctx.currentTime + 0.05;
+
         this.source = this.ctx.createBufferSource();
         this.source.buffer = this.buffer;
         this.source.connect(this.ctx.destination);
@@ -29,7 +32,7 @@ export class AudioPlayer {
             this.offset = this.buffer.duration;
         };
 
-        this.source.start(0, this.offset);
+        this.source.start(t, this.offset);
         this.startTime = this.ctx.currentTime;
         this.playing = true;
     }

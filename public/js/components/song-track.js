@@ -692,21 +692,19 @@ class SongTrack extends HTMLElement {
                             pixelsPerSecond, 100, midiEditorController
                         );
                         progressBar.show();
-                        midiPlayer.start();
-                    } else if (e.target.closest(".play-track-button")) {
-                        // TODO: change play-track to a checkbox and integrate with play-midi button
-                        //       see AI chat integrate-track-player-with-midi.md
-                        //       Point is to unify playback under single Tone.transport (for sync)
-                        const audioContext = Tone.getContext().rawContext;
-                        const trackPlayer = new AudioPlayer(audioContext, audioBuffer);
-                        if (!progressBar) {
-                            progressBar = new ProgressBar(
-                                trackPlayer, midiEditorCanvasWrapper, topMargin,
-                                pixelsPerSecond, 100, midiEditorController
-                            );
-                            progressBar.show();
+                        const playTrackCheckbox = midiEditorOverlayDialog.querySelector(".play-track-checkbox");
+                        if (playTrackCheckbox && playTrackCheckbox.checked) {
+                            const trackPlayer = new AudioPlayer(Tone.getContext().rawContext, audioBuffer);
+                            // bridge Tone transport events to trackPlayer:
+                            const transport = Tone.getTransport();
+                            transport.on("start", (time, offset) => {
+                                trackPlayer.offset = offset;
+                                trackPlayer.play(time); // your play() accepting an explicit `when`
+                            });
+                            transport.on("stop", (time) => trackPlayer.pause());
+                            transport.on("pause", (time) => trackPlayer.pause());
                         }
-                        trackPlayer.play();
+                        midiPlayer.start();
                     }
 
                 }, { "signal": midiEditorController.signal });
