@@ -1355,7 +1355,7 @@ export const setMidiMarks = (midiData, container, tAxisX, marginPixels, pixelsPe
 
     // add a progress bar for playback
     const progressBarDiv = document.createElement("div");
-    progressBarDiv.classList.add("midi-editor-progress-bar-div");
+    progressBarDiv.classList.add("progress-bar");
     progressBarDiv.classList.add("hidden-div");
     progressBarDiv.style.top = marginPixels + "px";
     progressBarDiv.style.left = tAxisX + "px";

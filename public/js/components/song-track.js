@@ -28,6 +28,8 @@ import {
 
 import { AudioPlayer } from "../audio-player.js";
 
+import { ProgressBar } from "../progress-bar.js";
+
 // import Tone.js library
 import * as Tone from "https://esm.sh/tone@15.5.54";
 
@@ -640,6 +642,8 @@ class SongTrack extends HTMLElement {
                 drawMidiCanvas(audioBuffer, midiEditorCanvasWrapper, tAxisX, topMargin, barHeight, barsPerSecond);
                 setMidiMarks(this.midiData, midiEditorCanvasWrapper, tAxisX, topMargin, barHeight * barsPerSecond);
 
+                let progressBar = null;
+
                 const midiData = this.midiData;
 
                 // rerun setup if window size changes
@@ -652,18 +656,6 @@ class SongTrack extends HTMLElement {
                     }, 150);
                 }, { "signal": midiEditorController.signal });
 
-                // for aborting autoscroll if user intervenes:
-                let autoScroll = true;
-                let scrollTimeout = null;
-                midiEditorCanvasWrapper.addEventListener("wheel", () => {
-                    autoScroll = false;
-                }, { "signal": midiEditorController.signal });
-                // resume autoscroll after 2 seconds of not wheeling
-                midiEditorCanvasWrapper.addEventListener("wheel", () => {
-                    clearTimeout(scrollTimeout);
-                    scrollTimeout = setTimeout(() => { autoScroll = true; }, 2000);
-                }, { "signal": midiEditorController.signal });
-
                 // instrument selector
                 const instrumentPopover = midiEditorOverlayDialog.querySelector(".instrument-popover");
                 instrumentPopover.classList.add("hidden-div");
@@ -673,7 +665,6 @@ class SongTrack extends HTMLElement {
                 const selectInstrumentButton = midiEditorOverlayDialog.querySelector(".midi-editor-select-instrument");
                 let instrument = selectInstrumentButton.dataset.instrument || "piano";
                 let midiPlayer = null;
-                let midiPlayerInterval = null;
 
                 midiEditorOverlayDialog.addEventListener("click", async (e) => {
                     if (e.target.closest(".cancel-button")) {
@@ -693,48 +684,28 @@ class SongTrack extends HTMLElement {
                         instrumentPopover.classList.add("hidden-div");
                     } else if (e.target.closest(".play-midi-button")) {
                         Tone.start();
-                        const progressBar = midiEditorOverlayDialog.querySelector(".midi-editor-progress-bar-div");
-                        progressBar.classList.remove("hidden-div");
+                        // const progressBar = midiEditorOverlayDialog.querySelector(".midi-editor-progress-bar-div");
                         if (midiPlayer) midiPlayer.stop();
                         midiPlayer = await setupMidiPlayer(midiData, instrument);
+                        progressBar = new ProgressBar(
+                            midiPlayer, midiEditorCanvasWrapper, topMargin,
+                            pixelsPerSecond, 100, midiEditorController
+                        );
+                        progressBar.show();
                         midiPlayer.start();
-                        autoScroll = true;
-                        midiPlayerInterval = setInterval(() => {
-                            if (progressBar) {
-                                const playbackTime = midiPlayer.getTime();
-                                const wrapperHeight = midiEditorCanvasWrapper.clientHeight;
-                                progressBar.style.height = pixelsPerSecond * playbackTime + "px";
-                                if (autoScroll) {
-                                    if ((parseFloat(progressBar.style.height) + topMargin
-                                         > 0.5 * wrapperHeight)
-                                        && (parseFloat(midiEditorCanvasWrapper.style.height)
-                                            - parseFloat(progressBar.style.height) - topMargin
-                                            > 0.5 * wrapperHeight)
-                                        && !(parseFloat(progressBar.style.height) + topMargin - midiEditorCanvasWrapper.scrollTop
-                                             < 0.5 * wrapperHeight)
-                                    ) {
-                                        midiEditorCanvasWrapper.scrollTop = (
-                                            parseFloat(progressBar.style.height) + topMargin
-                                            - 0.5 * wrapperHeight
-                                        );
-                                    }
-                                }
-                            }
-                            if (midiPlayer.isStopped()) {
-                                clearInterval(midiPlayerInterval);
-                                clearTimeout(scrollTimeout);
-                                console.log("finished playing midi");
-                                progressBar.classList.add("hidden-div");
-                            }
-                        }, 100);
                     } else if (e.target.closest(".play-track-button")) {
-                        // TODO: refactor progress bar to utils
-                        //       - EITHER: with generic player object with position() getter / getTime()
-                        //       -     OR: generic Progress Bar that either player can update
-                        //       - be able to play both simultaneously
-                        //       - change buttons to checkboxes with single play / pause / reset buttons
-                        const audioContext = new AudioContext();
+                        // TODO: change play-track to a checkbox and integrate with play-midi button
+                        //       see AI chat integrate-track-player-with-midi.md
+                        //       Point is to unify playback under single Tone.transport (for sync)
+                        const audioContext = Tone.getContext().rawContext;
                         const trackPlayer = new AudioPlayer(audioContext, audioBuffer);
+                        if (!progressBar) {
+                            progressBar = new ProgressBar(
+                                trackPlayer, midiEditorCanvasWrapper, topMargin,
+                                pixelsPerSecond, 100, midiEditorController
+                            );
+                            progressBar.show();
+                        }
                         trackPlayer.play();
                     }
 

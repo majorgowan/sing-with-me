@@ -862,7 +862,7 @@ dialog.full-overlay[open] {
     background-color: rgba(180, 180, 180, 0.8);
     cursor: pointer;
 }
-.midi-editor-canvas-wrapper .midi-editor-progress-bar-div {
+.midi-editor-canvas-wrapper .progress-bar {
     position: absolute;
     border: none;
     border-bottom: solid 3px rgba(100, 100, 100, 0.4);

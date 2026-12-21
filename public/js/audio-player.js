@@ -8,9 +8,13 @@ export class AudioPlayer {
         this.playing = false;
     }
 
-    get position() {
+    getTime() {
         if (!this.playing) return this.offset;
         return this.offset + (this.ctx.currentTime - this.startTime);
+    }
+
+    isStopped() {
+        return !this.playing;
     }
 
     play() {
@@ -18,6 +22,13 @@ export class AudioPlayer {
         this.source = this.ctx.createBufferSource();
         this.source.buffer = this.buffer;
         this.source.connect(this.ctx.destination);
+
+        // listen for end of stream
+        this.source.onended = () => {
+            this.playing = false;
+            this.offset = this.buffer.duration;
+        };
+
         this.source.start(0, this.offset);
         this.startTime = this.ctx.currentTime;
         this.playing = true;
@@ -25,7 +36,7 @@ export class AudioPlayer {
 
     pause() {
         if (!this.playing) return;
-        this.offset = this.position;
+        this.offset = this.getTime();
         this.source.onended = () => {}; // prevent stale callback
         this.source.stop();
         this.playing = false;
