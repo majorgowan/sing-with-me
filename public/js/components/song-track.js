@@ -124,7 +124,6 @@ class SongTrack extends HTMLElement {
                         <button class="swm-button dots-button">&#x22EE;</button>
                         <div class="dots-menu">
                             <button class="duplicate-button">Duplicate</button>
-                            <!-- TODO: implement description popover, editable if owner -->
                             <button class="description-button">Description</button>
                             <button class="delete-track-button ${!isOwner ? 'hidden-menu-button' : ''}">Delete</button>
                             <button class="confirm-delete-track-button hidden-menu-button">Confirm</button>
@@ -619,18 +618,21 @@ class SongTrack extends HTMLElement {
                 dotsMenuWrap.classList.remove("open-menu");
             } else if (e.target.closest(".edit-midi-button")) {
 
+                const midiEditorOverlayDialog = parentSong.querySelector(".midi-editor-overlay");
+
                 midiEditorController?.abort();  // kills all listeners from the previous open
                 midiEditorController = new AbortController();
+
+                // kill listeners when the dialog closes
+                midiEditorOverlayDialog.addEventListener("close", () => {
+                    midiEditorController?.abort();
+                }, { signal: midiEditorController.signal });
 
                 // TODO: add TEXTAREA TO THE EDITOR-PANEL
                 //       - see textarea_midi_editor_chat.md file for idea
                 //       - parse and redraw on "change" rather than "input"
                 //       - only redraw after testing JSON and other logic
-                // TODO: implement player inside editor (both audioBuffer and midi) (todo / [DONE])
-                //       - select instrument for midi [DONE]
-                //       - animate a line moving with time as it plays (maybe shading the upper part) [DONE]
 
-                const midiEditorOverlayDialog = parentSong.querySelector(".midi-editor-overlay");
                 const audioBuffer = this.wavesurfer.getDecodedData();
                 const midiEditorCanvasWrapper = midiEditorOverlayDialog.querySelector(".midi-editor-canvas-wrapper");
                 midiEditorOverlayDialog.showModal();
@@ -666,6 +668,19 @@ class SongTrack extends HTMLElement {
                 let instrument = selectInstrumentButton.dataset.instrument || "piano";
                 let midiPlayer = null;
 
+                // player for the track itself
+                const playTrackCheckbox = midiEditorOverlayDialog.querySelector(".play-track-checkbox");
+                const trackPlayer = new AudioPlayer(Tone.getContext().rawContext, audioBuffer);
+                // bridge Tone transport events to trackPlayer:
+                const transport = Tone.getTransport();
+                transport.on("start", (time, offset) => {
+                    if (!playTrackCheckbox.checked) return;
+                    trackPlayer.offset = offset;
+                    trackPlayer.play(time); // your play() accepting an explicit `when`
+                });
+                transport.on("stop", (time) => {trackPlayer?.pause(); trackPlayer.seek(0);});
+                transport.on("pause", (time) => trackPlayer?.pause());
+
                 midiEditorOverlayDialog.addEventListener("click", async (e) => {
                     if (e.target.closest(".cancel-button")) {
                         if (midiPlayer) midiPlayer.stop();
@@ -683,28 +698,33 @@ class SongTrack extends HTMLElement {
                         selectInstrumentButton.dataset.instrument = instrument;
                         instrumentPopover.classList.add("hidden-div");
                     } else if (e.target.closest(".play-midi-button")) {
+                        midiEditorCanvasWrapper.scrollTop = 0;
                         Tone.start();
                         // const progressBar = midiEditorOverlayDialog.querySelector(".midi-editor-progress-bar-div");
                         if (midiPlayer) midiPlayer.stop();
+                        if (progressBar) progressBar.reset();
                         midiPlayer = await setupMidiPlayer(midiData, instrument);
                         progressBar = new ProgressBar(
                             midiPlayer, midiEditorCanvasWrapper, topMargin,
                             pixelsPerSecond, 100, midiEditorController
                         );
+
                         progressBar.show();
-                        const playTrackCheckbox = midiEditorOverlayDialog.querySelector(".play-track-checkbox");
-                        if (playTrackCheckbox && playTrackCheckbox.checked) {
-                            const trackPlayer = new AudioPlayer(Tone.getContext().rawContext, audioBuffer);
-                            // bridge Tone transport events to trackPlayer:
-                            const transport = Tone.getTransport();
-                            transport.on("start", (time, offset) => {
-                                trackPlayer.offset = offset;
-                                trackPlayer.play(time); // your play() accepting an explicit `when`
-                            });
-                            transport.on("stop", (time) => trackPlayer.pause());
-                            transport.on("pause", (time) => trackPlayer.pause());
-                        }
                         midiPlayer.start();
+                    } else if (e.target.closest(".pause-midi-button")) {
+                        if (midiPlayer) {
+                            const transport = Tone.getTransport();
+                            if (transport.state === "started") {
+                                transport.pause();
+                            } else {
+                                transport.start("+0.1");
+                            }
+                        }
+                    } else if (e.target.closest(".stop-midi-button")) {
+                        if (midiPlayer) {
+                            const transport = Tone.getTransport();
+                            transport.stop();
+                        }
                     }
 
                 }, { "signal": midiEditorController.signal });
@@ -853,7 +873,10 @@ class NewTrack extends SongTrack {
         const trackDetail = this.querySelector(".track-detail");
         trackDetail.innerHTML += `
             <dialog class="record-overlay full-overlay">
-                <div class="count-down-div hidden-div"></div>
+                <div class="count-down-div hidden-div">
+                    <div class="count-down-basetext"></div>
+                    <div class="count-down-counter">&nbsp;</div>
+                </div>
                 <canvas class="recording-visualizer-canvas invisible-div"></canvas>
                 <div class="record-stop-button-div invisible-div">
                     <button class="swm-button record-stop-button" type="button" disabled>Stop</button>
@@ -951,12 +974,13 @@ class NewTrack extends SongTrack {
                 // start count down
                 let beatsPerMeasure = parseInt(timeSignatureSelect.value);
                 const countDownDiv = this.querySelector(".count-down-div");
+                const countDownCounter = this.querySelector(".count-down-counter");
                 countDownDiv.classList.remove("hidden-div");
                 const bpm = Math.abs(Number(bpmInput.value));
                 const tempo = 1000 * 60 / Math.floor(bpm);
                 // get ready message
-                const baseText = `Get ready (in ${beatsPerMeasure}) . . . `;
-                countDownDiv.innerHTML = `${baseText}<BR>&nbsp;`;
+                countDownDiv.querySelector(".count-down-basetext").innerHTML = `Get ready (in ${beatsPerMeasure}) . . . <BR>`;
+                countDownCounter.innerHTML = "&nbsp;";
 
                 // prepare metronome
                 playMetronome = parentSong.querySelector(".metronome-checkbox").checked;
@@ -972,7 +996,7 @@ class NewTrack extends SongTrack {
                         metronome.start();
                     }
                     counter++;
-                    countDownDiv.innerHTML = `${baseText}<BR>${(counter - 1) % beatsPerMeasure + 1}`;
+                    countDownCounter.innerHTML = `${(counter - 1) % beatsPerMeasure + 1}`;
                     if (counter + 1 === beatsPerMeasure) {
                         // start recording two beats before count finishes
                         // (expecting to zero-out the first second or so for calibration)
@@ -990,7 +1014,7 @@ class NewTrack extends SongTrack {
                         recordStopButtonDiv.classList.remove("invisible-div");
                     }
                     if (counter - 1 > beatsPerMeasure) {
-                        countDownDiv.innerHTML = `<BR>${(counter - 1) % beatsPerMeasure + 1}`;
+                        countDownCounter.innerHTML = `${(counter - 1) % beatsPerMeasure + 1}`;
                     }
                     if (counter > beatsPerMeasure && !((counter - 1) % beatsPerMeasure)) {
                         recordOverlay.classList.add("flash-div");

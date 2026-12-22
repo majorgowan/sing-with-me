@@ -203,18 +203,23 @@
         </dialog>
 
         <dialog class="midi-editor-overlay full-overlay">
+            <div class="dialog-title">MIDI Editor</div>
             <div class="midi-editor-div">
                 <div class="midi-editor-panel">
                     <div class="song-button-panel">
-                        <button class="swm-button save-button">Keep</button>
-                        <button class="swm-button cancel-button">Discard</button>
+                        <button class="swm-button save-button">Apply</button>
+                        <button class="swm-button cancel-button">Discard Changes</button>
                     </div>
                     <div class="song-button-panel">
                         <label class="swm-button play-track-button">
                             <input class="play-track-checkbox" type="checkbox" checked>
                             Play Track
                         </label>
-                        <button class="swm-button play-midi-button">Play Midi</button>
+                        <div class="vcr-button-panel">
+                            <button class="swm-vcr-button stop-midi-button" title="Stop"><svg width="22" height="22"><use href="#i-stop"/></svg></button>
+                            <button class="swm-vcr-button pause-midi-button" title="Pause"><svg width="22" height="22"><use href="#i-pause"/></svg></button>
+                            <button class="swm-vcr-button play-midi-button" title="Play MIDI"><svg width="22" height="22"><use href="#i-play"/></svg></button>
+                        </div>
                         <button class="swm-button midi-editor-select-instrument">&#x1F3B9; Piano</button>
                         <div class="hidden-div instrument-popover popover">
                             <button class="popover-item" data-instrument="piano">&#x1F3B9; Piano</button>

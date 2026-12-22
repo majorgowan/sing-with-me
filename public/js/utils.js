@@ -784,22 +784,6 @@ export const editTrack = async (songTrack, start, end, operation) => {
         channelData = shiftBuffer(shiftBy, channelData);
     }
 
-    // TODO: don't reencode the blob here as WebM (very slow), rather just edit the in-memory buffer
-    //       and have wavesurfer rerender the display;
-    //       generate the blob and URL only when saving the track to S3
-
-    // const bytes = await encode.webm(channelData, {
-    //     sampleRate: audioBuffer.sampleRate
-    // });
-    //
-    // const blob = new Blob([bytes], { type: "audio/webm" });
-    // const url = URL.createObjectURL(blob);
-    //
-    // songTrack.wavesurfer.load(url);
-
-    // Actually don't do anything different except use WAV instead of webm
-    // for "in-memory" editing
-
     const blob = encodeChannelDataToWavBlob(channelData, audioBuffer.sampleRate);
     const url = URL.createObjectURL(blob);
 
@@ -809,31 +793,6 @@ export const editTrack = async (songTrack, start, end, operation) => {
 
     const newDuration = channelData[0].length / audioBuffer.sampleRate;
     await songTrack.wavesurfer.load(url, channelData, newDuration);
-
-    // TODO: do this sort of thing:
-    //
-    // import encode from 'https://esm.sh/@audio/encode'
-    //
-    // const audioBuffer = wavesurfer.getDecodedData()
-    //
-    // // Build channelData (Float32Array[]) from the AudioBuffer
-    // const channelData = Array.from({ length: audioBuffer.numberOfChannels },
-    //     (_, i) => audioBuffer.getChannelData(i))
-    //
-    // // Manipulate samples here (e.g. apply a filter, change gain, etc.)
-    // // ...
-    //
-    // // Encode to whatever format you want
-    // const bytes = await encode.mp3(channelData, {
-    //     sampleRate: audioBuffer.sampleRate,
-    //     bitrate: 128
-    // })
-    //
-    // // Wrap in a blob and reload
-    // const blob = new Blob([bytes], { type: 'audio/mpeg' })
-    // const url = URL.createObjectURL(blob)
-    // wavesurfer.load(url)
-    //
 
 };
 
@@ -895,8 +854,11 @@ export const setupMidiPlayer = async (midiData, instrument) => {
 
     const release = SAMPLE_SOURCES[instrument]?.release ?? 1;
 
+    let synth;
+    if (synth) synth.dispose();
+
     // create synthesizer bzw. instrument
-    const synth = (instrument === "synth")
+    synth = (instrument === "synth")
         ? new Tone.PolySynth(Tone.Synth, {
             oscillator: { type: "fatsawtooth" },
             envelope: { attack: 0.01, decay: 0.2, sustain: 0.5, release: 1 },

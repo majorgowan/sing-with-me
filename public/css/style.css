@@ -446,10 +446,16 @@ song-track, new-track {
     background: transparent;
 }
 .count-down-div {
-    font-size: 13vmin;
+    font-size: clamp(1.2rem, 0.5rem + 4vw, 2.2rem);
     font-weight: bold;
     color: darkblue;
     text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.count-down-counter {
+    font-size: clamp(2.4rem, 1rem + 8vw, 4.4rem);
 }
 .record-stop-button-div {
     margin-top: 20px;
@@ -658,6 +664,17 @@ dialog.full-overlay[open] {
     display: flex;
     justify-content: center;
     text-align: center;
+}
+dialog.full-overlay .dialog-title {
+    position: absolute;
+    top: 1vh;
+    top: 1dvh;
+    left: 2vw;
+    left: 2dvw;
+    color: darkslateblue;
+    font-family: "Trebuchet MS", Arial, Helvetica, sans-serif;
+    font-weight: bold;
+    font-size: clamp(1.2rem, 0.5rem + 4vw, 2.2rem);
 }
 
 #welcome-overlay {

@@ -5,7 +5,7 @@ export class ProgressBar {
         this.player = player;
         this.marginPixels = marginPixels;
         this.pixelsPerSecond = pixelsPerSecond;
-        this.autoScroll = true;
+        this.reset();
 
         // for aborting autoscroll if user intervenes:
         this.scrollTimeout = null;
@@ -31,6 +31,12 @@ export class ProgressBar {
                 this.hide();
             }
         }, updateFreqMS);
+    }
+
+    reset() {
+        clearInterval(this.updateInterval);
+        this.autoScroll = true;
+        this.element.style.height = 0;
     }
 
     show() {
