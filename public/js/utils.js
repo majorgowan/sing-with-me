@@ -5,6 +5,8 @@ import encode from "https://esm.sh/@audio/encode"
 
 // import Tone.js library
 import * as Tone from "https://esm.sh/tone@15.5.54";
+// variable for the current Midi synthesizer
+let activeSynth;
 
 // ─── Sample registry ───────────────────────────────────────────────
 const SAMPLE_SOURCES = {
@@ -848,25 +850,28 @@ export const setupMidiPlayer = async (midiData, instrument) => {
 
     let isStopped = true;
 
-    const buffers = (instrument !== "synth")
-        ? await ensureBuffers(instrument)
-        : null;
+    const setInstrument = async (newInstrument) => {
+        const buffers = (newInstrument !== "synth")
+            ? await ensureBuffers(newInstrument)
+            : null;
 
-    const release = SAMPLE_SOURCES[instrument]?.release ?? 1;
+        const release = SAMPLE_SOURCES[newInstrument]?.release ?? 1;
 
-    let synth;
-    if (synth) synth.dispose();
+        if (activeSynth) activeSynth.dispose();
 
-    // create synthesizer bzw. instrument
-    synth = (instrument === "synth")
-        ? new Tone.PolySynth(Tone.Synth, {
-            oscillator: { type: "fatsawtooth" },
-            envelope: { attack: 0.01, decay: 0.2, sustain: 0.5, release: 1 },
-        }).toDestination()
-        : new Tone.Sampler(buffers, null, null).set({ release }).toDestination();
+        // create synthesizer bzw. instrument
+        activeSynth = (newInstrument === "synth")
+            ? new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: "fatsawtooth" },
+                envelope: { attack: 0.01, decay: 0.2, sustain: 0.5, release: 1 },
+            }).toDestination()
+            : new Tone.Sampler(buffers, null, null).set({ release }).toDestination();
 
-    // base volume value
-    synth.volume.value = 2;
+        // base volume value
+        activeSynth.volume.value = 2;
+    }
+
+    await setInstrument(instrument);
 
     // cancel existing midi play
     transport.cancel();
@@ -883,7 +888,7 @@ export const setupMidiPlayer = async (midiData, instrument) => {
 
     midiData.notes.forEach((midi, ii) => {
         transport.schedule((t) => {
-            synth.triggerAttackRelease(
+            activeSynth.triggerAttackRelease(
                 Tone.Frequency(midi, "midi"),
                 midiData.durations[ii],
                 t,
@@ -898,11 +903,17 @@ export const setupMidiPlayer = async (midiData, instrument) => {
             transport.position = 0;
             isStopped = true;
         },
-        "start": () => {transport.start("+0.1"); isStopped = false;},
-        "stop": () => {transport.stop(); isStopped = true;},
-        "setVolume": (db) => { synth.volume.value = db; },
+        "start": () => { transport.start("+0.1"); isStopped = false; },
+        "stop": () => { transport.stop(); isStopped = true; },
+        "setVolume": (db) => { activeSynth.volume.value = db; },
         "getTime": () => transport.seconds,
-        "isStopped": () => isStopped
+        "isStopped": () => isStopped,
+        "state": () => transport.state,
+        "getInstrument": () => instrument,
+        "setInstrument": async (newInstrument) => await setInstrument(newInstrument),
+        "previewNote": (midi, duration=0.5, volume=1) => {
+            activeSynth.triggerAttackRelease(Tone.Frequency(midi, "midi"), duration, Tone.now(), volume);
+        }
     }
 };
 
@@ -1263,12 +1274,13 @@ export const setMidiMarks = (midiData, container, tAxisX, marginPixels, pixelsPe
     const quietColour = [255, 182, 193];
     const loudColour = [139, 0, 0];
 
-    const createMidiElement = (onset, note, duration, volume, side=1) => {
+    const createMidiElement = (ii, onset, note, duration, volume, side=1) => {
         const vertical = marginPixels + onset * pixelsPerSecond;
         const horizontal = (0.65 + side * (0.07 + 0.03 * Math.random())) * w;
 
         const midiWrapper = document.createElement("div");
         midiWrapper.classList.add("midi-editor-midi-element");
+        midiWrapper.dataset.index = ii;
 
         const midiElement = document.createElement("div");
         const noteName = noteNames[note % 12];
@@ -1308,6 +1320,7 @@ export const setMidiMarks = (midiData, container, tAxisX, marginPixels, pixelsPe
     for (let ii = midiData.onsets.length - 1; ii >= 0; ii--) {
         const side = 2 * (ii % 2) - 1;
         const midiElement = createMidiElement(
+            ii,
             midiData.onsets[ii], midiData.notes[ii],
             midiData.durations[ii], midiData.volumes[ii],
             side
@@ -1322,6 +1335,8 @@ export const setMidiMarks = (midiData, container, tAxisX, marginPixels, pixelsPe
     progressBarDiv.style.top = marginPixels + "px";
     progressBarDiv.style.left = tAxisX + "px";
     progressBarDiv.style.width = w - tAxisX + "px";
+    // TODO: handle on the progress bar to drag-to-seek
+    // see draggable_progress_bar.md
     container.appendChild(progressBarDiv);
 };
 

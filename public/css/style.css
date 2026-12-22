@@ -885,6 +885,7 @@ dialog.full-overlay .dialog-title {
     border-bottom: solid 3px rgba(100, 100, 100, 0.4);
     background-color: rgba(100, 100, 100, 0.1);
     height: 0;
+    pointer-events: none;  /* allow clicking on elements below */
 }
 
 .scratch-canvas-div {

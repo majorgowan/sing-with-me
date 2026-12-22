@@ -51,4 +51,8 @@ export class AudioPlayer {
         this.offset = Math.max(0, Math.min(t, this.buffer.duration));
         if (wasPlaying) this.play();
     }
+
+    state() {
+        return this.playing ? "started" : "stopped";
+    }
 }

@@ -23,10 +23,9 @@ export class ProgressBar {
         this.updateInterval = setInterval(() => {
             const playbackTime = player.getTime();
             this.update(playbackTime);
-            if (this.autoScroll) this.scroll();
+            if (this.autoScroll && player.state() === "started") this.scroll();
             if (this.player.isStopped()) {
                 clearInterval(this.updateInterval);
-                console.log("progress bar: player finished");
                 this.stop();
                 this.hide();
             }

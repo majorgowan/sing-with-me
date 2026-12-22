@@ -717,6 +717,7 @@ class SongTrack extends HTMLElement {
                             if (transport.state === "started") {
                                 transport.pause();
                             } else {
+                                if (midiPlayer.getInstrument() !== instrument) await midiPlayer.setInstrument(instrument);
                                 transport.start("+0.1");
                             }
                         }
@@ -725,6 +726,11 @@ class SongTrack extends HTMLElement {
                             const transport = Tone.getTransport();
                             transport.stop();
                         }
+                    } else if (e.target.closest(".midi-editor-midi-element")) {
+                        const whichMidi = e.target.closest(".midi-editor-midi-element").dataset.index;
+                        if (!midiPlayer) midiPlayer = await setupMidiPlayer(midiData, instrument);
+                        if (midiPlayer.getInstrument() !== instrument) await midiPlayer.setInstrument(instrument);
+                        midiPlayer.previewNote(this.midiData.notes[whichMidi], this.midiData.durations[whichMidi], this.midiData.volumes[whichMidi]);
                     }
 
                 }, { "signal": midiEditorController.signal });
