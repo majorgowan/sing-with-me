@@ -879,6 +879,24 @@ dialog.full-overlay .dialog-title {
     background-color: rgba(180, 180, 180, 0.8);
     cursor: pointer;
 }
+.midi-editor-element-editor-popover {
+    background: #aeaeae;
+}
+.midi-editor-overlay .midi-editor-element-editor-div {
+    position: relative;
+    padding: 10px;
+    display: grid;
+    grid-template-columns: max-content auto;
+    gap: 1rem 0.5rem;
+    align-items: center;
+}
+.midi-editor-element-editor-div label {
+    color: black;
+}
+.midi-editor-element-editor-div input {
+    margin: 0;
+    width: 4em;
+}
 .midi-editor-canvas-wrapper .progress-bar {
     position: absolute;
     border: none;
