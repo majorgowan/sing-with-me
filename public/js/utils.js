@@ -887,7 +887,8 @@ export const setupMidiPlayer = async (midiData, instrument) => {
     }, totalDuration + 1);
 
     midiData.notes.forEach((midi, ii) => {
-        transport.schedule((t) => {
+        if (midiData.deletions?.has(ii)) return;
+        return transport.schedule((t) => {
             activeSynth.triggerAttackRelease(
                 Tone.Frequency(midi, "midi"),
                 midiData.durations[ii],
@@ -1318,6 +1319,8 @@ export const setMidiMarks = (midiData, container, tAxisX, marginPixels, pixelsPe
     container.querySelectorAll(".midi-editor-midi-element").forEach(el => el.remove());
 
     for (let ii = midiData.onsets.length - 1; ii >= 0; ii--) {
+        if (midiData.deletions?.has(ii)) return;
+
         const side = 2 * (ii % 2) - 1;
         const midiElement = createMidiElement(
             ii,

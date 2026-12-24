@@ -620,6 +620,17 @@ class SongTrack extends HTMLElement {
 
                 const midiEditorOverlayDialog = parentSong.querySelector(".midi-editor-overlay");
 
+                // Element editor popover
+                const elementEditorPopover = midiEditorOverlayDialog.querySelector(".midi-editor-element-editor-popover");
+                // inputs for editing midi notes
+                const noteInput = elementEditorPopover.querySelector(".midi-editor-element-note");
+                const onsetInput = elementEditorPopover.querySelector(".midi-editor-element-onset");
+                const durationInput = elementEditorPopover.querySelector(".midi-editor-element-duration");
+                const volumeInput = elementEditorPopover.querySelector(".midi-editor-element-volume");
+                // preview button
+                const previewButton = elementEditorPopover.querySelector(".midi-editor-preview-element-button");
+                const playOriginalButton = elementEditorPopover.querySelector(".midi-editor-playoriginal-element-button");
+
                 midiEditorController?.abort();  // kills all listeners from the previous open
                 midiEditorController = new AbortController();
 
@@ -629,6 +640,7 @@ class SongTrack extends HTMLElement {
                 }, { signal: midiEditorController.signal });
 
                 const midiData = structuredClone(this.midiData);
+                midiData.deletions = new Set();
 
                 const audioBuffer = this.wavesurfer.getDecodedData();
                 const midiEditorCanvasWrapper = midiEditorOverlayDialog.querySelector(".midi-editor-canvas-wrapper");
@@ -681,17 +693,32 @@ class SongTrack extends HTMLElement {
 
                 midiEditorOverlayDialog.addEventListener("click", async (e) => {
                     // hide element editor on any click
-                    const elementEditorPopover = midiEditorOverlayDialog.querySelector(".midi-editor-element-editor-popover");
-                    if (!elementEditorPopover.classList.contains("hidden-div")
-                        && !elementEditorPopover.contains(e.target)) {
-                        elementEditorPopover.classList.add("hidden-div");
-                    }
+                    // const elementEditorPopover = midiEditorOverlayDialog.querySelector(".midi-editor-element-editor-popover");
+                    // if (!elementEditorPopover.classList.contains("hidden-div")
+                    //     && !elementEditorPopover.contains(e.target)) {
+                    //     elementEditorPopover.classList.add("hidden-div");
+                    // }
 
                     if (e.target.closest(".cancel-button")) {
                         if (midiPlayer) midiPlayer.stop();
                         midiEditorOverlayDialog.close();
                     } else if (e.target.closest(".save-button")) {
                         if (midiPlayer) midiPlayer.stop();
+                        // apply deletions to midiData array
+                        console.log(midiData.notes.length);
+                        for (let ii = midiData.notes.length - 1; ii >= 0; ii--) {
+                            if (midiData.deletions?.has(ii)) {
+                                console.log(`${ii} is deleted`);
+                                midiData.notes.splice(ii, 1);
+                                midiData.durations.splice(ii, 1);
+                                midiData.volumes.splice(ii, 1);
+                                midiData.onsets.splice(ii, 1);
+                            }
+                        }
+                        console.log(midiData.notes.length);
+                        delete midiData.deletions;
+                        // assign the modified midiData to the track
+                        this.midiData = midiData;
                         midiEditorOverlayDialog.close();
                     } else if (e.target.closest(".midi-editor-select-instrument")) {
                         e.stopPropagation();
@@ -739,31 +766,88 @@ class SongTrack extends HTMLElement {
                         const whichMidi = e.target.closest(".midi-editor-midi-element").dataset.index;
                         if (!midiPlayer) midiPlayer = await setupMidiPlayer(midiData, instrument);
                         if (midiPlayer.getInstrument() !== instrument) await midiPlayer.setInstrument(instrument);
-                        midiPlayer.previewNote(midiData.notes[whichMidi], this.midiData.durations[whichMidi], this.midiData.volumes[whichMidi]);
+                        midiPlayer.previewNote(
+                            midiData.notes[whichMidi],
+                            midiData.durations[whichMidi],
+                            midiData.volumes[whichMidi]
+                        );
+                    } else if (e.target.closest(".close-element-editor-popover")) {
+                        elementEditorPopover.classList.add("hidden-div");
+                    } else if (e.target.closest(".midi-editor-preview-element-button")) {
+                        // get original midi parameters
+                        const ii = elementEditorPopover.dataset.index;
+                        const previewNote = parseInt(noteInput.value);
+                        const previewDuration = parseFloat(durationInput.value);
+                        const previewVolume = parseFloat(volumeInput.value);
+                        midiPlayer.previewNote(previewNote, previewDuration, previewVolume);
+                    } else if (e.target.closest(".midi-editor-playoriginal-element-button")) {
+                        const whichMidi = elementEditorPopover.dataset.index;
+                        midiPlayer.previewNote(
+                            midiData.notes[whichMidi],
+                            midiData.durations[whichMidi],
+                            midiData.volumes[whichMidi]
+                        );
+                    } else if (e.target.closest(".midi-editor-save-element-button")) {
+                        const whichMidi = elementEditorPopover.dataset.index;
+                        const newNote = parseInt(noteInput.value);
+                        const newOnset = parseFloat(onsetInput.value);
+                        const newDuration = parseFloat(durationInput.value);
+                        const newVolume = parseFloat(volumeInput.value);
+
+                        // get reference to the element
+                        const midiElement = midiEditorOverlayDialog.querySelector(`.midi-editor-midi-element[data-index="${whichMidi}"]`);
+                        // rerender and move the note
+                        const onsetTimeShift = newOnset - midiData.onsets[whichMidi];
+                        // shift the children (the label and the line segment) since they are positioned
+                        [...midiElement.children].forEach(child => {
+                            child.style.top = parseFloat(child.style.top) + pixelsPerSecond * onsetTimeShift + "px";
+                        });
+                        // stretch the label
+                        midiElement.querySelector(".midi-editor-midi-element-label").style.height = newDuration * pixelsPerSecond + "px";
+                        // shift the popover
+                        elementEditorPopover.style.top = parseFloat(elementEditorPopover.style.top) + pixelsPerSecond * onsetTimeShift + "px";
+                        // scroll the editor
+                        midiEditorCanvasWrapper.scrollTo({
+                            "top": midiEditorCanvasWrapper.scrollTop + pixelsPerSecond * onsetTimeShift,
+                            "behavior": "smooth"
+                        });
+
+                        // update the values
+                        midiData.notes[whichMidi] = newNote;
+                        midiData.onsets[whichMidi] = newOnset;
+                        midiData.durations[whichMidi] = newDuration;
+                        midiData.volumes[whichMidi] = newVolume;
+
+                    } else if (e.target.closest(".midi-editor-delete-element-button")) {
+                        const whichMidi = elementEditorPopover.dataset.index;
+                        // get reference to the element
+                        const midiElement = midiEditorOverlayDialog.querySelector(`.midi-editor-midi-element[data-index="${whichMidi}"]`);
+                        // remove the element
+                        midiElement.remove();
+                        // mark for deletion
+                        midiData.deletions.add(parseInt(whichMidi));
+                        // close popover
+                        elementEditorPopover.classList.add("hidden-div");
                     }
 
                 }, { "signal": midiEditorController.signal });
 
                 midiEditorOverlayDialog.addEventListener("dblclick", async (e) => {
                     // TODO: dblclick doesn't work well on mobile so implement "long press"
-                    //       see long-press-chat.md
+                    //       see long-press-chat.md (at least doesn't work on DevTools mobile emulator)
                     if (e.target.closest(".midi-editor-midi-element")) {
                         const midiElement = e.target.closest(".midi-editor-midi-element");
                         // get the absolutely positioned label inside the midiElement
                         const child = midiElement.firstElementChild; // any child with a real box
                         const cs = getComputedStyle(child);
-                        const elementEditorPopover = midiEditorOverlayDialog.querySelector(".midi-editor-element-editor-popover");
 
                         elementEditorPopover.style.right = cs.right;
                         elementEditorPopover.style.top = cs.top;
 
                         const ii = midiElement.dataset.index;
+                        // assign index to dataset on editorPopover
+                        elementEditorPopover.dataset.index = ii;
 
-                        // populate the inputs
-                        const noteInput = elementEditorPopover.querySelector(".midi-editor-element-note");
-                        const onsetInput = elementEditorPopover.querySelector(".midi-editor-element-onset");
-                        const durationInput = elementEditorPopover.querySelector(".midi-editor-element-duration");
-                        const volumeInput = elementEditorPopover.querySelector(".midi-editor-element-volume");
                         noteInput.value = midiData.notes[ii];
                         onsetInput.value = midiData.onsets[ii].toFixed(2);
                         durationInput.value = midiData.durations[ii].toFixed(2);

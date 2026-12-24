@@ -777,10 +777,19 @@ dialog.full-overlay .dialog-title {
 }
 .close-button {
     position: absolute;
+    border-radius: 50%;
+    padding: 4px 7px;
+    margin: 1px;
     top: 10px;
     left: 10px;
     font-size: large;
     font-weight: bold;
+}
+.mini-close-button {
+    padding: 2px 3.5px;
+    top: 3px;
+    left: 3px;
+    font-size: small;
 }
 
 .description-dialog .description-title-div {
@@ -892,6 +901,7 @@ dialog.full-overlay .dialog-title {
 }
 .midi-editor-element-editor-div label {
     color: black;
+    text-align: right;
 }
 .midi-editor-element-editor-div input {
     margin: 0;
