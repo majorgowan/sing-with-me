@@ -902,10 +902,11 @@ dialog.full-overlay .dialog-title {
 .midi-editor-element-editor-div label {
     color: black;
     text-align: right;
+    font-size: small;
 }
 .midi-editor-element-editor-div input {
     margin: 0;
-    width: 4em;
+    width: 3.5em;
 }
 .midi-editor-canvas-wrapper .progress-bar {
     position: absolute;

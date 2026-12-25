@@ -1283,14 +1283,14 @@ export const setMidiMarks = (midiData, container, tAxisX, marginPixels, pixelsPe
         midiWrapper.classList.add("midi-editor-midi-element");
         midiWrapper.dataset.index = ii;
 
-        const midiElement = document.createElement("div");
+        const midiElementLabel = document.createElement("div");
         const noteName = noteNames[note % 12];
         const octave = Math.floor(note / 12) - 1;
-        midiElement.textContent = `${note} (${noteName}${octave})`;
-        midiElement.classList.add("midi-editor-midi-element-label");
-        midiElement.style.top = vertical + "px";
-        midiElement.style.left = horizontal + "px";
-        midiElement.style.height = duration * pixelsPerSecond + "px";
+        midiElementLabel.textContent = `${note} (${noteName}${octave})`;
+        midiElementLabel.classList.add("midi-editor-midi-element-label");
+        midiElementLabel.style.top = vertical + "px";
+        midiElementLabel.style.left = horizontal + "px";
+        midiElementLabel.style.height = duration * pixelsPerSecond + "px";
 
         const midiElementLine = document.createElement("div");
         midiElementLine.classList.add("midi-editor-midi-element-line");
@@ -1300,10 +1300,10 @@ export const setMidiMarks = (midiData, container, tAxisX, marginPixels, pixelsPe
         midiElementLine.style.height = "4px";
 
         midiWrapper.appendChild(midiElementLine);
-        midiWrapper.appendChild(midiElement);
+        midiWrapper.appendChild(midiElementLabel);
 
         midiWrapper.title = (
-            midiElement.textContent
+            midiElementLabel.textContent
             + `\nonset: ${onset.toFixed(1)} s`
             + `\nduration: ${duration.toFixed(2)} s`
             + `\nvolume: ${volume.toFixed(2)}`
