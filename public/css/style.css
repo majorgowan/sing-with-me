@@ -917,6 +917,22 @@ dialog.full-overlay .dialog-title {
     pointer-events: none;  /* allow clicking on elements below */
 }
 
+/* unified waveform canvas and related */
+.waveform-canvas-wrapper {
+    min-height: 100px;
+    width: 96vw;
+    max-width: 96vw;
+    margin: 2vw;
+    padding: 20px 0;
+    background-color: blanchedalmond;
+    border-radius: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(128, 128, 128, 0.6) transparent;
+    scrollbar-gutter: stable;
+}
+
 .scratch-canvas-div {
     display: flex;
     flex-direction: column;

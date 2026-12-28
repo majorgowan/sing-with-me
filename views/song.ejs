@@ -5,6 +5,7 @@
     <%- include("partials/head.ejs") %>
     <script type="module" src="/js/components/song-div.js"></script>
     <script type="module" src="/js/components/song-track.js"></script>
+    <script type="module" src="/js/components/song-track-canvas.js"></script>
     <script type="module" src="/js/song-utils.js"></script>
 </head>
 
@@ -138,6 +139,16 @@
                 <button class="swm-button mute-all-button" type="button">Mute all</button>
             </div>
         </div>
+
+
+        <song-track-canvas
+                t-axis-y="20"
+                margin-pixels="30"
+                bar-width-in-pixels="2"
+                track-height-in-pixels="80"
+                bars-per-second="10">
+        </song-track-canvas>
+
         <!-- New tracks -->
         <div class="track-column-div add-new-track-div">
         </div>

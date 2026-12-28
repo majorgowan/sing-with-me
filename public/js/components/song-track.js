@@ -42,6 +42,10 @@ class SongTrack extends HTMLElement {
     //    super();
     //}
 
+    // resolve this promise when audio data is loaded
+    #readyResolve;
+    ready = new Promise(r => this.#readyResolve = r);
+
     connectedCallback() {
         this.render();
         this.initWaveform(this.blob);
@@ -185,6 +189,9 @@ class SongTrack extends HTMLElement {
             this.setTrackModified(false);
         }
         this.wavesurfer = makeWaveSurfer(this, this.recordedBlob);
+
+        // resolve the promise
+        this.#readyResolve();
     }
 
     getTrackData() {
