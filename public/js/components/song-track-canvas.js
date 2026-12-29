@@ -21,7 +21,11 @@ class SongTrackCanvas extends HTMLElement {
 
         this.counter = 0;
 
-        this.totalTime = 30;
+        this.totalTime = 5;
+
+        // TODO: attach to a ProgressBar object
+        //       but first change ProgressBar class to update based on Tone.transport instead of an AudioPlayer
+        this.progressBar = null;
 
         this.render();
     }
@@ -52,8 +56,8 @@ class SongTrackCanvas extends HTMLElement {
         const dpr = window.devicePixelRatio || 1;
         canvas.width = width * dpr;
         canvas.height = height * dpr;
-        canvas.style.width = width + 'px';    // ← add these
-        canvas.style.height = height + 'px';  // ← add these
+        canvas.style.width = width + "px";    // ← add these
+        // canvas.style.height = height + "px";  // ← add these
         ctx.scale(dpr, dpr);
         ctx.translate(this.marginPixels, this.tAxisY);
 
@@ -96,14 +100,14 @@ class SongTrackCanvas extends HTMLElement {
         }
     }
 
-    async #drawTrack(drawPosition=null, colour="darkgreen") {
+    async #drawTrack(peaksDatum, colour="darkgreen") {
         const ctx = this.ctx;
-
-        const baseline = (drawPosition + 0.5) * this.trackHeightInPixels;
 
         const maxBarHeight = 0.8 * this.trackHeightInPixels;
 
-        const { peaks, maxAmp } = this.peaksData[drawPosition];
+        const { peaks, maxAmp, drawPosition } = peaksDatum;
+
+        const baseline = (drawPosition + 0.5) * this.trackHeightInPixels;
 
         const nBars = peaks.length;
 
@@ -118,10 +122,8 @@ class SongTrackCanvas extends HTMLElement {
         const drawPosition = this.counter++;
 
         // get audio data from the blob
-        const arrayBuffer = await songTrack.recordedBlob.arrayBuffer();
-        const audioBuffer = await Tone.context.decodeAudioData(arrayBuffer);
-        const channelData = audioBuffer.getChannelData(0);
-        const sampleRate = audioBuffer.sampleRate;
+        const channelData = songTrack.audioBuffer.getChannelData(0);
+        const sampleRate = songTrack.audioBuffer.sampleRate;
 
         // compute peaks data for the track
         const nBars = Math.floor(channelData.length / sampleRate * this.barsPerSecond);
@@ -137,18 +139,24 @@ class SongTrackCanvas extends HTMLElement {
             return sum / step;
         });
 
-        this.peaksData[drawPosition] = {
-            "peaks": peaks,
-            "maxAmp": maxAmp
-        }
+        const trackId = songTrack.getAttribute("trackId");
+        const trackTime = channelData.length / sampleRate;
 
-        this.#drawTrack(drawPosition);
+        this.peaksData[trackId] = {
+            "drawPosition": drawPosition,
+            "peaks": peaks,
+            "maxAmp": maxAmp,
+            "trackTime": trackTime
+        }
+        this.totalTime = Math.max(this.totalTime, trackTime)
+        console.log("total time", this.totalTime);
     }
 
     async render() {
         this.innerHTML = `
                 <div class="waveform-canvas-wrapper">
                     <canvas class="waveform-canvas"></canvas>
+                    <div class="progress-bar horizontal-progress-bar"></div>
                 </div>
             `;
 
@@ -161,10 +169,16 @@ class SongTrackCanvas extends HTMLElement {
 
         this.container.style.height = this.trackHeightInPixels * songDiv.tracks.length + this.tAxisY + "px";
 
-        this.totalTime = 90;
-        this.#refreshTimeLine();
+        [...songDiv.tracks].forEach(track => {
+            console.log(track.getAttribute("title"));
+            this.addTrack(track);
+        });
 
-        [...songDiv.tracks].forEach(track => this.addTrack(track));
+        this.#refreshTimeLine();
+        for (const pd of Object.values(this.peaksData)) {
+            this.#drawTrack(pd);
+        }
+
     };
 
     removeTrack(songTrack) {

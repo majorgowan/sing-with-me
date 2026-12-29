@@ -816,6 +816,21 @@ dialog.full-overlay .dialog-title {
     line-height: 1.3;
 }
 
+.progress-bar {
+    position: absolute;
+    border: none;
+    border-bottom: solid 3px rgba(50, 50, 50, 0.8);
+    background-color: rgba(100, 100, 100, 0.5);
+    mix-blend-mode: hue;
+    pointer-events: none;  /* allow clicking on elements below */
+}
+.vertical-progress-bar {
+    height: 0;
+}
+.horizontal-progress-bar {
+    width: 0;
+}
+
 .midi-editor-overlay[open] {
     display: flex;
     flex-direction: column;
@@ -907,14 +922,6 @@ dialog.full-overlay .dialog-title {
 .midi-editor-element-editor-div input {
     margin: 0;
     width: 3.5em;
-}
-.midi-editor-canvas-wrapper .progress-bar {
-    position: absolute;
-    border: none;
-    border-bottom: solid 3px rgba(100, 100, 100, 0.4);
-    background-color: rgba(100, 100, 100, 0.1);
-    height: 0;
-    pointer-events: none;  /* allow clicking on elements below */
 }
 
 /* unified waveform canvas and related */

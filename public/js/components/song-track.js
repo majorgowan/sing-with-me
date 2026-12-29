@@ -13,6 +13,7 @@ import {
     drawEnvelope,
     drawMidiCanvas,
     setMidiMarks,
+    lerpColor,
     setupMidiPlayer
 } from "../utils.js";
 
@@ -189,6 +190,9 @@ class SongTrack extends HTMLElement {
             this.setTrackModified(false);
         }
         this.wavesurfer = makeWaveSurfer(this, this.recordedBlob);
+        const arrayBuffer = await this.recordedBlob.arrayBuffer();
+        this.audioBuffer = await Tone.context.decodeAudioData(arrayBuffer);
+        this.trackPlayer = new AudioPlayer(this.audioBuffer);
 
         // resolve the promise
         this.#readyResolve();
@@ -296,20 +300,22 @@ class SongTrack extends HTMLElement {
 
     playTrack(volume, withDelay) {
         if (this.hasAudio() && !this.isMuted() && !this.markedForDeletion) {
-            if (volume) {
-                this.wavesurfer.setVolume(volume);
-            }
-            if (this.selectStartPct && this.selectEndPct) {
-                this.wavesurfer.play(this.selectStartPct * this.duration, this.selectEndPct * this.duration);
-            }
-            this.wavesurfer.play();
+            this.trackPlayer.play();
+            // if (volume) {
+            //     this.wavesurfer.setVolume(volume);
+            // }
+            // if (this.selectStartPct && this.selectEndPct) {
+            //     this.wavesurfer.play(this.selectStartPct * this.duration, this.selectEndPct * this.duration);
+            // }
+            // this.wavesurfer.play();
         }
     }
 
     stopTrack() {
-        if (this.wavesurfer) {
-            this.wavesurfer.stop();
-        }
+        this.trackPlayer.pause();
+        // if (this.wavesurfer) {
+        //     this.wavesurfer.stop();
+        // }
     }
 
     pauseTrack() {
@@ -657,8 +663,17 @@ class SongTrack extends HTMLElement {
                 const barHeight = 8;
                 const barsPerSecond = 10;
                 const pixelsPerSecond = barHeight * barsPerSecond;
+
+                const quietColour = [255, 182, 193];
+                const loudColour = [139, 0, 0];
+
                 drawMidiCanvas(audioBuffer, midiEditorCanvasWrapper, tAxisX, topMargin, barHeight, barsPerSecond);
-                setMidiMarks(midiData, midiEditorCanvasWrapper, tAxisX, topMargin, barHeight * barsPerSecond);
+                setMidiMarks(
+                    midiData,
+                    midiEditorCanvasWrapper, tAxisX, topMargin,
+                    barHeight * barsPerSecond,
+                    quietColour, loudColour
+                );
 
                 let progressBar = null;
 
@@ -668,7 +683,12 @@ class SongTrack extends HTMLElement {
                     clearTimeout(resizeTimeout);
                     resizeTimeout = setTimeout(() => {
                         drawMidiCanvas(audioBuffer, midiEditorCanvasWrapper, tAxisX, topMargin, barHeight, barsPerSecond);
-                        setMidiMarks(midiData, midiEditorCanvasWrapper, tAxisX, topMargin, barHeight * barsPerSecond);
+                        setMidiMarks(
+                            midiData,
+                            midiEditorCanvasWrapper, tAxisX, topMargin,
+                            barHeight * barsPerSecond,
+                            quietColour, loudColour
+                        );
                     }, 150);
                 }, { "signal": midiEditorController.signal });
 
@@ -684,16 +704,7 @@ class SongTrack extends HTMLElement {
 
                 // player for the track itself
                 const playTrackCheckbox = midiEditorOverlayDialog.querySelector(".play-track-checkbox");
-                const trackPlayer = new AudioPlayer(Tone.getContext().rawContext, audioBuffer);
-                // bridge Tone transport events to trackPlayer:
-                const transport = Tone.getTransport();
-                transport.on("start", (time, offset) => {
-                    if (!playTrackCheckbox.checked) return;
-                    trackPlayer.offset = offset;
-                    trackPlayer.play(time); // your play() accepting an explicit `when`
-                });
-                transport.on("stop", (time) => {trackPlayer?.pause(); trackPlayer.seek(0);});
-                transport.on("pause", (time) => trackPlayer?.pause());
+                const trackPlayer = new AudioPlayer(this.audioBuffer);
 
                 // to suppress doubled preview on double-click on midi elements
                 let lastPreview = 0;
@@ -708,9 +719,11 @@ class SongTrack extends HTMLElement {
 
                     if (e.target.closest(".cancel-button")) {
                         if (midiPlayer) midiPlayer.stop();
+                        if (trackPlayer) trackPlayer.dispose();
                         midiEditorOverlayDialog.close();
                     } else if (e.target.closest(".save-button")) {
                         if (midiPlayer) midiPlayer.stop();
+                        if (trackPlayer) trackPlayer.dispose();
                         // apply deletions to midiData array
                         for (let ii = midiData.notes.length - 1; ii >= 0; ii--) {
                             if (midiData.deletions?.has(ii)) {
@@ -741,7 +754,7 @@ class SongTrack extends HTMLElement {
                         if (progressBar) progressBar.reset();
                         midiPlayer = await setupMidiPlayer(midiData, instrument);
                         progressBar = new ProgressBar(
-                            midiPlayer, midiEditorCanvasWrapper, topMargin,
+                            midiPlayer, midiEditorCanvasWrapper, "vertical", topMargin,
                             pixelsPerSecond, 100, midiEditorController
                         );
 
@@ -843,6 +856,10 @@ class SongTrack extends HTMLElement {
                         midiData.onsets[whichMidi] = newOnset;
                         midiData.durations[whichMidi] = newDuration;
                         midiData.volumes[whichMidi] = newVolume;
+
+                        // TODO: change the colour if the volume has changed
+                        //       use lerpColor()
+
 
                     } else if (e.target.closest(".midi-editor-delete-element-button")) {
                         const whichMidi = elementEditorPopover.dataset.index;

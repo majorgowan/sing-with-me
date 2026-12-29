@@ -1167,7 +1167,7 @@ export const aiTrack = async (midiData, instruction, csrfToken) => {
 };
 
 
-function lerpColor(c1, c2, t) {
+export const lerpColor = (c1, c2, t) => {
     // c1, c2 are [r, g, b] arrays (0–255)
     return [
         Math.round(c1[0] + (c2[0] - c1[0]) * t),
@@ -1267,13 +1267,13 @@ export const drawMidiCanvas = (audioBuffer, container, tAxisX=40, marginPixels=5
 };
 
 
-export const setMidiMarks = (midiData, container, tAxisX, marginPixels, pixelsPerSecond) => {
+export const setMidiMarks = (midiData, container, tAxisX, marginPixels, pixelsPerSecond, quietColour, loudColour) => {
 
     const noteNames = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
     const w = container.clientWidth;  // number, in CSS pixels
-    const quietColour = [255, 182, 193];
-    const loudColour = [139, 0, 0];
+    const qc = quietColour || [255, 182, 193];
+    const lc = loudColour || [139, 0, 0];
 
     const createMidiElement = (ii, onset, note, duration, volume, side=1) => {
         const vertical = marginPixels + onset * pixelsPerSecond;
@@ -1334,6 +1334,7 @@ export const setMidiMarks = (midiData, container, tAxisX, marginPixels, pixelsPe
     // add a progress bar for playback
     const progressBarDiv = document.createElement("div");
     progressBarDiv.classList.add("progress-bar");
+    progressBarDiv.classList.add("vertical-progress-bar");
     progressBarDiv.classList.add("hidden-div");
     progressBarDiv.style.top = marginPixels + "px";
     progressBarDiv.style.left = tAxisX + "px";

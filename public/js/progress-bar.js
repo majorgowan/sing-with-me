@@ -1,7 +1,8 @@
 export class ProgressBar {
-    constructor(player, container, marginPixels, pixelsPerSecond, updateFreqMS, controller) {
+    constructor(player, container, orientation, marginPixels, pixelsPerSecond, updateFreqMS, controller) {
         this.element = container.querySelector(".progress-bar");
         this.container = container;
+        this.orientation = orientation;
         this.player = player;
         this.marginPixels = marginPixels;
         this.pixelsPerSecond = pixelsPerSecond;
@@ -35,7 +36,11 @@ export class ProgressBar {
     reset() {
         clearInterval(this.updateInterval);
         this.autoScroll = true;
-        this.element.style.height = 0;
+        if (this.orientation === "vertical") {
+            this.element.style.height = 0;
+        } else {
+            this.element.style.width = 0;
+        }
     }
 
     show() {
@@ -47,7 +52,11 @@ export class ProgressBar {
     }
 
     update(t) {
-        this.element.style.height = this.pixelsPerSecond * t + "px";
+        if (this.orientation === "vertical") {
+            this.element.style.height = this.pixelsPerSecond * t + "px";
+        } else {
+            this.element.style.width = this.pixelsPerSecond * t + "px";
+        }
     }
 
     stop() {
@@ -55,15 +64,28 @@ export class ProgressBar {
     }
 
     scroll() {
-        const clientHeight = this.container.clientHeight;  // visible height of wrapper
-        const containerHeight = parseFloat(this.container.style.height); // full height of wrapper
-        const pbHeight = parseFloat(this.element.style.height);  // height of progress bar
-        if ((pbHeight + this.marginPixels > 0.5 * clientHeight)
-            && (containerHeight - pbHeight - this.marginPixels > 0.5 * clientHeight)
-            && !(pbHeight + this.marginPixels - this.container.scrollTop
-                 < 0.5 * clientHeight)
-        ) {
-            this.container.scrollTop = pbHeight + this.marginPixels - 0.5 * clientHeight;
+        if (this.orientation === "vertical") {
+            const clientHeight = this.container.clientHeight;  // visible height of wrapper
+            const containerHeight = parseFloat(this.container.style.height); // full height of wrapper
+            const pbHeight = parseFloat(this.element.style.height);  // height of progress bar
+            if ((pbHeight + this.marginPixels > 0.5 * clientHeight)
+                && (containerHeight - pbHeight - this.marginPixels > 0.5 * clientHeight)
+                && !(pbHeight + this.marginPixels - this.container.scrollTop
+                    < 0.5 * clientHeight)
+            ) {
+                this.container.scrollTop = pbHeight + this.marginPixels - 0.5 * clientHeight;
+            }
+        } else {
+            const clientWidth = this.container.clientWidth;  // visible height of wrapper
+            const containerWidth = parseFloat(this.container.style.width); // full height of wrapper
+            const pbWidth = parseFloat(this.element.style.width);  // height of progress bar
+            if ((pbWidth + this.marginPixels > 0.5 * clientWidth)
+                && (containerWidth - pbWidth - this.marginPixels > 0.5 * clientWidth)
+                && !(pbWidth + this.marginPixels - this.container.scrollLeft
+                    < 0.5 * clientWidth)
+            ) {
+                this.container.scrollLeft = pbWidth + this.marginPixels - 0.5 * clientWidth;
+            }
         }
     }
 
