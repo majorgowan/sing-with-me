@@ -154,14 +154,14 @@ header {
 
 .song-head {
     position: relative;
-    width: min(380px, 85%);
+    box-sizing: border-box;
+    max-width: 450px;
+    margin: 2vw;
+    padding: 20px;
     background-color: aliceblue;
-    padding: 15px;
     border-radius: 15px;
     display: flex;
     flex-direction: column;
-    margin-left: 10px;
-    margin-bottom: 10px;
 }
 .chat-button {
     position: absolute !important;
@@ -926,8 +926,9 @@ dialog.full-overlay .dialog-title {
 
 /* unified waveform canvas and related */
 .waveform-canvas-wrapper {
+    position: relative;
     min-height: 100px;
-    width: 96vw;
+    box-sizing: border-box;
     max-width: 96vw;
     margin: 2vw;
     padding: 20px 0;

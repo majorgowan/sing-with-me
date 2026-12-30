@@ -1336,9 +1336,6 @@ export const setMidiMarks = (midiData, container, tAxisX, marginPixels, pixelsPe
     progressBarDiv.classList.add("progress-bar");
     progressBarDiv.classList.add("vertical-progress-bar");
     progressBarDiv.classList.add("hidden-div");
-    progressBarDiv.style.top = marginPixels + "px";
-    progressBarDiv.style.left = tAxisX + "px";
-    progressBarDiv.style.width = w - tAxisX + "px";
     // TODO: handle on the progress bar to drag-to-seek
     // see draggable_progress_bar.md
     container.appendChild(progressBarDiv);

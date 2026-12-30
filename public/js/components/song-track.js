@@ -754,7 +754,7 @@ class SongTrack extends HTMLElement {
                         if (progressBar) progressBar.reset();
                         midiPlayer = await setupMidiPlayer(midiData, instrument);
                         progressBar = new ProgressBar(
-                            midiPlayer, midiEditorCanvasWrapper, "vertical", topMargin,
+                            Tone.getTransport(), midiEditorCanvasWrapper, "vertical", tAxisX, topMargin,
                             pixelsPerSecond, 100, midiEditorController
                         );
 

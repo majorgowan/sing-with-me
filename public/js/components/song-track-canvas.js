@@ -1,5 +1,6 @@
 import * as Tone from "https://esm.sh/tone@15.5.54";
 import {AudioPlayer} from "../audio-player.js";
+import {ProgressBar} from "../progress-bar.js";
 
 
 class SongTrackCanvas extends HTMLElement {
@@ -26,6 +27,7 @@ class SongTrackCanvas extends HTMLElement {
         // TODO: attach to a ProgressBar object
         //       but first change ProgressBar class to update based on Tone.transport instead of an AudioPlayer
         this.progressBar = null;
+        this.transport = Tone.getTransport();
 
         this.render();
     }
@@ -100,25 +102,32 @@ class SongTrackCanvas extends HTMLElement {
         }
     }
 
-    async #drawTrack(peaksDatum, colour="darkgreen") {
+    async #drawTracks(colour="darkgreen") {
         const ctx = this.ctx;
 
-        const maxBarHeight = 0.8 * this.trackHeightInPixels;
+        for (const peaksDatum of Object.values(this.peaksData)) {
 
-        const { peaks, maxAmp, drawPosition } = peaksDatum;
+            const maxBarHeight = 0.8 * this.trackHeightInPixels;
 
-        const baseline = (drawPosition + 0.5) * this.trackHeightInPixels;
+            const { peaks, maxAmp, drawPosition } = peaksDatum;
 
-        const nBars = peaks.length;
+            const baseline = (drawPosition + 0.5) * this.trackHeightInPixels;
 
-        ctx.fillStyle = colour;
-        for (let ii = 0; ii < nBars; ii++) {
-            const barLength = peaks[ii] * maxBarHeight / maxAmp;
-            ctx.fillRect(ii * this.barWidthInPixels, baseline - barLength / 2, this.barWidthInPixels * 0.8, barLength);
+            const nBars = peaks.length;
+
+            ctx.fillStyle = colour;
+            for (let ii = 0; ii < nBars; ii++) {
+                const barLength = peaks[ii] * maxBarHeight / maxAmp;
+                ctx.fillRect(ii * this.barWidthInPixels, baseline - barLength / 2, this.barWidthInPixels * 0.8, barLength);
+            }
+
         }
     }
 
     async addTrack(songTrack) {
+        // expand the container height to hold the new track
+        this.container.style.height = parseFloat(this.container.style.height) + this.trackHeightInPixels + "px";
+
         const drawPosition = this.counter++;
 
         // get audio data from the blob
@@ -156,7 +165,7 @@ class SongTrackCanvas extends HTMLElement {
         this.innerHTML = `
                 <div class="waveform-canvas-wrapper">
                     <canvas class="waveform-canvas"></canvas>
-                    <div class="progress-bar horizontal-progress-bar"></div>
+                    <div class="progress-bar horizontal-progress-bar hidden-div"></div>
                 </div>
             `;
 
@@ -167,18 +176,31 @@ class SongTrackCanvas extends HTMLElement {
         // await all tracks being loaded
         await Promise.all([...songDiv.tracks].map(track => track.ready));
 
-        this.container.style.height = this.trackHeightInPixels * songDiv.tracks.length + this.tAxisY + "px";
+        // set height of container without tracks
+        const cs = getComputedStyle(this.container);
+        const vPadding = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+        this.container.style.height = this.tAxisY + vPadding + "px";
 
         [...songDiv.tracks].forEach(track => {
             console.log(track.getAttribute("title"));
             this.addTrack(track);
         });
 
+        // (re)draw the axes
         this.#refreshTimeLine();
-        for (const pd of Object.values(this.peaksData)) {
-            this.#drawTrack(pd);
-        }
+        // (re)draw tracks
+        await this.#drawTracks();
 
+        // set Progress Bar
+        this.progressBar = new ProgressBar(
+            this.transport, this.container, "horizontal",
+            this.tAxisY, this.marginPixels,
+            this.pixelsPerSecond, 100
+        );
+        this.progressBar.show();
+
+        // schedule player to stop at totalTime (TODO: THIS IS NOT THE PLACE!!!!)
+        this.transport.schedule(() => this.transport.stop(), this.totalTime);
     };
 
     removeTrack(songTrack) {

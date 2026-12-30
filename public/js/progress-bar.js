@@ -1,31 +1,44 @@
 export class ProgressBar {
-    constructor(player, container, orientation, marginPixels, pixelsPerSecond, updateFreqMS, controller) {
+    constructor(transport, container, orientation, tAxis, marginPixels, pixelsPerSecond, updateFreqMS, controller) {
         this.element = container.querySelector(".progress-bar");
         this.container = container;
         this.orientation = orientation;
-        this.player = player;
+        this.transport = transport;
+        this.tAxis = tAxis;
         this.marginPixels = marginPixels;
         this.pixelsPerSecond = pixelsPerSecond;
         this.reset();
+
+        const cs = getComputedStyle(this.container);
+        this.padding = {
+            "top": parseFloat(cs.paddingTop),
+            "bottom": parseFloat(cs.paddingBottom),
+            "left": parseFloat(cs.paddingLeft),
+            "right": parseFloat(cs.paddingRight),
+        };
 
         // for aborting autoscroll if user intervenes:
         this.scrollTimeout = null;
         this.container.addEventListener("wheel", () => {
             this.autoScroll = false;
-        }, { "signal": controller.signal });
+        }, { "signal": controller?.signal });
         // resume autoscroll after 2 seconds of not wheeling
         this.container.addEventListener("wheel", () => {
             clearTimeout(this.scrollTimeout);
             this.scrollTimeout = setTimeout(() => { this.autoScroll = true; }, 2000);
-        }, { "signal": controller.signal });
+        }, { "signal": controller?.signal });
 
         // for updating progress bar
         this.updateInterval = null;
+        let wasStarted = false;
         this.updateInterval = setInterval(() => {
-            const playbackTime = player.getTime();
+            if (this.transport.state === "started") {
+                wasStarted = true;
+            }
+            const playbackTime = this.transport.seconds;
             this.update(playbackTime);
-            if (this.autoScroll && player.state() === "started") this.scroll();
-            if (this.player.isStopped()) {
+            if (this.autoScroll && this.transport.state === "started") this.scroll();
+            if (wasStarted && this.transport.state === "stopped") {
                 clearInterval(this.updateInterval);
                 this.stop();
                 this.hide();
@@ -53,8 +66,16 @@ export class ProgressBar {
 
     update(t) {
         if (this.orientation === "vertical") {
+            const w = this.container.clientWidth;
+            this.element.style.top = this.marginPixels + "px";
+            this.element.style.left = this.tAxis + "px";
+            this.element.style.width = w - this.tAxis + "px";
             this.element.style.height = this.pixelsPerSecond * t + "px";
         } else {
+            const h = this.container.clientHeight;
+            this.element.style.left = this.marginPixels + "px";
+            this.element.style.top = this.tAxis + this.padding.top + "px";
+            this.element.style.height = h - this.padding.top - this.tAxis + "px";
             this.element.style.width = this.pixelsPerSecond * t + "px";
         }
     }

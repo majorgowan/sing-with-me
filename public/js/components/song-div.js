@@ -6,6 +6,9 @@ import {
 } from "../utils.js";
 import { Poller } from "../poller.js";
 
+// import Tone.js library
+import * as Tone from "https://esm.sh/tone@15.5.54";
+
 const userid = document.querySelector('meta[name="userid"]').content;
 
 class Song extends HTMLElement {
@@ -38,6 +41,8 @@ class Song extends HTMLElement {
             }
         });
         this._poller.start();
+
+        this.transport = Tone.getTransport();
     }
 
     disconnectedCallback() {
@@ -168,19 +173,24 @@ class Song extends HTMLElement {
                 this.tracks.forEach(songTrack => {
                     songTrack.setSelection(true);
                 });
-                this.tracks.forEach(songTrack => {
-                    songTrack.playTrack(songTrack.volumeFactor, true);
-                });
+                // TODO: have to schedule transport to stop when total time is reached
+                // start the master transport and the tracks will play
+                this.transport.start("+0.1");
+                // this.tracks.forEach(songTrack => {
+                //     songTrack.playTrack(songTrack.volumeFactor, true);
+                // });
             } else if (e.target.closest(".stop-all-button")) {
                 e.preventDefault();
-                this.tracks.forEach(songTrack => {
-                    songTrack.stopTrack();
-                });
+                this.transport.stop();
+                // this.tracks.forEach(songTrack => {
+                //     songTrack.stopTrack();
+                // });
             } else if (e.target.closest(".pause-all-button")) {
                 e.preventDefault();
-                this.tracks.forEach(songTrack => {
-                    songTrack.pauseTrack();
-                });
+                this.transport.pause();
+                // this.tracks.forEach(songTrack => {
+                //     songTrack.pauseTrack();
+                // });
             } else if (e.target.closest(".mute-all-button")) {
                 const muteAllButton = this.querySelector(".mute-all-button");
                 if (muteAllButton.textContent === "Mute all") {
